@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+
+<html lang="nb">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="WealthOS"/>
+<meta name="theme-color" content="#ffffff"/>
+<title>WealthOS Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overscroll-behavior:none;}
+body{background:#f1f5f9;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding-bottom:130px;font-size:14px;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #e2e8f0;display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 20px rgba(0,0,0,.1);}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#94a3b8;cursor:pointer;padding:13px 2px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;font-family:inherit;}
+.nav-btn.on{color:#16a34a;}
+.nav-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center;}
+.nav-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 6px rgba(0,0,0,.05);}
+.logo{font-size:19px;font-weight:900;letter-spacing:-1px;}.logo span{color:#16a34a;}
+.logo .pro{font-size:10px;background:#16a34a;color:#fff;padding:2px 7px;border-radius:6px;margin-left:5px;font-weight:700;vertical-align:middle;}
+.page{display:none;padding:14px 14px 20px;}.page.active{display:block;}
+.hero{background:linear-gradient(135deg,#16a34a,#15803d);border-radius:20px;padding:22px;margin-bottom:14px;color:#fff;box-shadow:0 4px 20px rgba(22,163,74,.3);}
+.hero-lbl{font-size:10px;opacity:.7;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.hero-main{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1;}
+.hero-sub{font-size:12px;opacity:.65;margin-top:5px;}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px;}
+.hstat{background:rgba(255,255,255,.18);border-radius:12px;padding:11px 13px;}
+.hstat-lbl{font-size:9px;opacity:.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+.hstat-val{font-size:14px;font-weight:800;}
+.hstat-sub{font-size:9px;opacity:.55;margin-top:1px;}
+.next-step{background:linear-gradient(135deg,#1e40af,#2563eb);border-radius:16px;padding:16px;margin-bottom:14px;color:#fff;display:flex;gap:14px;align-items:flex-start;}
+.ns-icon{font-size:20px;flex-shrink:0;background:rgba(255,255,255,.2);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;}
+.ns-title{font-size:13px;font-weight:800;margin-bottom:4px;}
+.ns-text{font-size:12px;opacity:.9;line-height:1.5;}
+.ns-btn{background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);border-radius:8px;color:#fff;font-family:inherit;font-size:11px;font-weight:700;padding:7px 13px;cursor:pointer;margin-top:8px;display:inline-block;}
+.nw-wrap{margin-bottom:14px;}
+.nw-toggle{width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;color:#475569;}
+.nw-body{background:#fff;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px;padding:0 16px;display:none;}
+.nw-body.open{display:block;}
+.nw-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f8fafc;}
+.nw-row:last-child{border-bottom:none;}
+.nw-rl{display:flex;align-items:center;gap:10px;}
+.nw-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.nw-label{font-size:13px;color:#475569;}
+.nw-sub{font-size:10px;color:#94a3b8;margin-top:1px;}
+.nw-val{font-size:14px;font-weight:800;text-align:right;}
+.nw-total{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-top:2px solid #0f172a;margin-top:4px;}
+.eq-bar-bg{height:12px;background:#f1f5f9;border-radius:20px;overflow:hidden;display:flex;margin:6px 0;}
+.eq-bar-locked{height:100%;background:#94a3b8;}
+.eq-bar-avail{height:100%;background:#16a34a;}
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.scard{background:#fff;border-radius:14px;padding:14px 15px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:3px solid #e2e8f0;}
+.scard-lbl{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+.scard-val{font-size:17px;font-weight:900;}
+.scard-sub{font-size:10px;color:#94a3b8;margin-top:3px;}
+.card{background:#fff;border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid #f1f5f9;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:6px;}
+.card-ttl{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:2px;font-weight:700;}
+.badge{font-size:11px;padding:4px 11px;border-radius:20px;font-weight:700;border:none;cursor:default;}
+.bdg-green{background:#dcfce7;color:#15803d;}.bdg-blue{background:#dbeafe;color:#1d4ed8;}
+.bdg-red{background:#fee2e2;color:#dc2626;}.bdg-yellow{background:#fef9c3;color:#a16207;}
+.bdg-purple{background:#f3e8ff;color:#7c3aed;}.bdg-gray{background:#f1f5f9;color:#475569;}
+.bdg-orange{background:#fff7ed;color:#c2410c;}.bdg-teal{background:#ccfbf1;color:#0f766e;}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:11px 0;}
+.metric{background:#f8fafc;border-radius:12px;padding:11px 13px;border:1px solid #e2e8f0;overflow:hidden;}
+.metric-lbl{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.metric-val{font-size:15px;font-weight:800;}
+.metric-sub{font-size:10px;color:#94a3b8;margin-top:2px;}
+.good{color:#16a34a;}.warn{color:#d97706;}.bad{color:#dc2626;}.neutral{color:#2563eb;}
+.action{border-radius:14px;padding:14px 16px;margin-bottom:10px;border-left:4px solid;}
+.action.good{background:#f0fdf4;border-color:#16a34a;}
+.action.warn{background:#fffbeb;border-color:#d97706;}
+.action.bad{background:#fef2f2;border-color:#dc2626;}
+.action.info{background:#eff6ff;border-color:#2563eb;}
+.action.purple{background:#faf5ff;border-color:#7c3aed;}
+.action-headline{font-size:13px;font-weight:800;color:#0f172a;margin-bottom:4px;}
+.action-body{font-size:12px;line-height:1.55;color:#334155;}
+.action-step{font-size:12px;font-weight:700;color:#16a34a;margin-top:8px;padding:8px 12px;background:#dcfce7;border-radius:8px;display:block;}
+.fi{width:100%;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px 13px;color:#0f172a;font-size:14px;outline:none;margin-bottom:9px;display:block;font-family:inherit;-webkit-appearance:none;}
+.fi:focus{border-color:#16a34a;background:#fff;box-shadow:0 0 0 3px rgba(22,163,74,.12);}
+.fi-inline{background:transparent;border:none;border-bottom:2px solid #e2e8f0;outline:none;color:inherit;font-size:inherit;font-weight:inherit;width:100%;padding:3px 0;font-family:inherit;min-width:0;}
+.fi-inline:focus{border-bottom-color:#16a34a;}
+.fi-2col{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.fi-label{font-size:11px;color:#64748b;font-weight:600;margin-bottom:4px;display:block;}
+.fi-group{margin-bottom:9px;}.fi-group .fi{margin-bottom:0;}
+.btn-green{background:#16a34a;color:#fff;border:none;border-radius:10px;padding:12px 18px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-green:active{background:#15803d;}
+.btn-ghost{background:#fff;color:#475569;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px 14px;font-family:inherit;font-size:13px;cursor:pointer;}
+.btn-full{width:100%;}.btn-row{display:flex;gap:9px;margin-top:7px;}.btn-sm{padding:8px 14px;font-size:12px;border-radius:8px;}
+.btn-del{background:none;border:none;color:#fca5a5;cursor:pointer;font-size:15px;padding:4px;font-family:inherit;}
+.prop-card{background:#fff;border-radius:16px;margin-bottom:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.prop-card.primary-res{border:2px solid #e2e8f0;}
+.prop-hdr{padding:15px 17px;background:#f8fafc;display:flex;justify-content:space-between;align-items:flex-start;gap:9px;}
+.prop-body{padding:15px 17px;}
+.prop-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f8fafc;}
+.prop-row:last-child{border-bottom:none;}
+.prop-row-lbl{font-size:12px;color:#64748b;flex:1;padding-right:8px;}
+.prop-row-val{font-size:13px;font-weight:700;text-align:right;}
+.prop-section{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin:13px 0 9px;padding-top:13px;border-top:1px solid #f1f5f9;}
+.expand-btn{width:100%;background:none;border:none;color:#16a34a;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:10px;text-align:center;border-top:1px solid #f1f5f9;margin-top:5px;}
+.prop-det{display:none;border-top:1px solid #f1f5f9;padding-top:13px;margin-top:5px;}
+.prop-det.open{display:block;}
+.inner-tabs{display:flex;gap:3px;background:#f1f5f9;border-radius:12px;padding:4px;margin-bottom:14px;overflow-x:auto;}
+.inner-tab{flex:1;min-width:fit-content;padding:9px 10px;text-align:center;border-radius:9px;border:none;background:transparent;color:#64748b;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.inner-tab.on{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:380px;}
+.chat-msgs{flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:10px;}
+.msg{max-width:88%;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.55;}
+.msg.user{background:#16a34a;color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.msg.ai{background:#f1f5f9;color:#0f172a;align-self:flex-start;border-bottom-left-radius:4px;}
+.msg.loading{opacity:.6;}
+.chat-input-row{display:flex;gap:8px;padding-top:12px;border-top:1px solid #e2e8f0;margin-top:10px;}
+.chat-input{flex:1;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;resize:none;max-height:100px;overflow-y:auto;}
+.chat-input:focus{border-color:#16a34a;}
+.chat-send{background:#16a34a;color:#fff;border:none;border-radius:12px;padding:12px 16px;cursor:pointer;font-size:18px;flex-shrink:0;line-height:1;}
+.chat-sugs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 0;}
+.chat-sug{background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:7px 13px;font-size:12px;color:#475569;cursor:pointer;font-family:inherit;}
+.chat-sug:active{background:#f0fdf4;border-color:#16a34a;color:#16a34a;}
+.goal-card{background:#fff;border-radius:14px;padding:17px;margin-bottom:11px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.prog-bar{height:10px;background:#f1f5f9;border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:10px;transition:width .4s;}
+.freedom-card{background:#fff;border-radius:16px;margin-bottom:11px;box-shadow:0 2px 10px rgba(0,0,0,.1);border:2px solid #16a34a;overflow:hidden;}
+.freedom-header{background:linear-gradient(135deg,#16a34a,#15803d);padding:18px;color:#fff;}
+.freedom-body{padding:17px;}
+.ac-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin-bottom:10px;}
+.brow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f8fafc;}
+.brow:last-child{border-bottom:none;}
+.brow-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
+.bdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.inline-add{background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:14px;margin-top:10px;display:none;}
+.inline-add.open{display:block;}
+.sc-card{border-radius:14px;padding:15px;margin-bottom:11px;border:2px solid #e2e8f0;}
+.sc-card.best{border-color:#16a34a;background:#f0fdf4;}
+.form-box{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:17px;margin-bottom:13px;display:none;}
+.form-box.open{display:block;}
+.form-section{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin:13px 0 9px;}
+.form-section:first-child{margin-top:0;}
+.analyzer-result{background:#f8fafc;border-radius:14px;padding:15px;margin-top:14px;border:2px solid #e2e8f0;}
+.verdict{text-align:center;padding:15px;border-radius:12px;margin-bottom:13px;}
+.verdict.buy{background:#dcfce7;border:2px solid #bbf7d0;}
+.verdict.dont{background:#fee2e2;border:2px solid #fecaca;}
+.verdict.maybe{background:#fef9c3;border:2px solid #fde68a;}
+.verdict-text{font-size:18px;font-weight:900;}.verdict-sub{font-size:12px;color:#475569;margin-top:4px;}
+.link-item{display:flex;align-items:center;gap:11px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:9px;cursor:pointer;}
+.link-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.link-content{flex:1;min-width:0;}
+.link-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.link-url{font-size:11px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px;}
+.tag-btn{font-size:12px;padding:6px 13px;border-radius:20px;border:1.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;font-family:inherit;font-weight:600;}
+.tag-btn.on{border-color:#16a34a;color:#16a34a;background:#dcfce7;}
+.section-hdr{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:2px;font-weight:700;margin:15px 0 9px;}
+.notes-ta{width:100%;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;color:#0f172a;font-family:inherit;font-size:14px;resize:vertical;min-height:140px;outline:none;line-height:1.7;}
+.notes-ta:focus{border-color:#16a34a;}
+.empty{text-align:center;padding:24px 16px;color:#94a3b8;font-size:13px;}
+.divider{height:1px;background:#f1f5f9;margin:11px 0;}
+.loan-card{background:#fff;border-radius:14px;margin-bottom:11px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.loan-hdr{padding:14px 15px;background:#fef2f2;display:flex;justify-content:space-between;align-items:center;gap:9px;}
+@media(min-width:600px){.strip,.hero-grid{grid-template-columns:repeat(4,1fr);}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">WEALTH<span>OS</span><span class="pro">PRO</span></div>
+  <div style="font-size:11px;color:#94a3b8" id="dateEl"></div>
+</div>
+<!-- OVERSIKT -->
+<div class="page active" id="pg-overview">
+  <div style="height:13px"></div>
+  <div class="hero">
+    <div class="hero-lbl">Total netto formue</div>
+    <div class="hero-main" id="h-nw">kr 0</div>
+    <div class="hero-sub" id="h-sub">Aktiva minus all gjeld</div>
+    <div class="hero-grid">
+      <div class="hstat"><div class="hstat-lbl">Reell cashflow/mnd</div><div class="hstat-val" id="h-cf">kr 0</div><div class="hstat-sub" id="h-cf-sub">inkl. skattefradrag</div></div>
+      <div class="hstat" onclick="document.getElementById('nwgrow-detail').style.display=document.getElementById('nwgrow-detail').style.display==='block'?'none':'block'" style="cursor:pointer"><div class="hstat-lbl">Est. formuevekst/år ⓘ</div><div class="hstat-val" id="h-nwgrow">0%</div><div class="hstat-sub" id="h-nwgrow-sub">kr 0</div></div>
+      <div class="hstat"><div class="hstat-lbl">Mnd. inntekt</div><div class="hstat-val" id="h-inc">kr 0</div></div>
+      <div class="hstat"><div class="hstat-lbl">Sparegrad</div><div class="hstat-val" id="h-sr">0%</div></div>
+    </div>
+  </div>
+  <div id="nwgrow-detail" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);">
+    <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">📊 Slik beregnes formuevekst</div>
+    <div id="nwgrow-rows"></div>
+    <div style="margin-top:10px;padding:9px 12px;background:#f8fafc;border-radius:8px;font-size:11px;color:#94a3b8;line-height:1.6">Estimat basert på nåværende portefølje. Prisvekst eiendom: 4%/år. Aksjer/krypto: 7%/år etter 37.8% skatt. Bank: 3%/år. Reelle tall vil variere.</div>
+  </div>
+  <div id="next-step-wrap"></div>
+  <div class="nw-wrap">
+    <button class="nw-toggle" onclick="toggleNW()"><span>📊 Formuesoversikt</span><span id="nw-arrow" style="font-size:12px;transition:transform .2s">▼</span></button>
+    <div class="nw-body" id="nw-body">
+      <div class="nw-row"><div class="nw-rl"><div class="nw-dot" style="background:#16a34a"></div><div><div class="nw-label">Eiendomsverdi</div><div class="nw-sub" id="nw-psub">0 eiendommer</div></div></div><div class="nw-val good" id="nw-pv">kr 0</div></div>
+      <div class="nw-row"><div class="nw-rl"><div class="nw-dot" style="background:#2563eb"></div><div><div class="nw-label">Aksjer og fond</div></div></div><div class="nw-val neutral" id="nw-stk">kr 0</div></div>
+      <div class="nw-row"><div class="nw-rl"><div class="nw-dot" style="background:#9333ea"></div><div><div class="nw-label">Kryptovaluta</div></div></div><div class="nw-val" style="color:#9333ea" id="nw-cry">kr 0</div></div>
+      <div class="nw-row"><div class="nw-rl"><div class="nw-dot" style="background:#0891b2"></div><div><div class="nw-label">Bank og sparing</div></div></div><div class="nw-val" style="color:#0891b2" id="nw-bnk">kr 0</div></div>
+      <div class="nw-row" style="border-bottom-color:#fee2e2"><div class="nw-rl"><div class="nw-dot" style="background:#dc2626"></div><div><div class="nw-label">Boliglån</div><div class="nw-sub" id="nw-msub">-</div></div></div><div class="nw-val bad" id="nw-mort">− kr 0</div></div>
+      <div class="nw-row"><div class="nw-rl"><div class="nw-dot" style="background:#f87171"></div><div><div class="nw-label">Personlig gjeld</div></div></div><div class="nw-val bad" id="nw-loans">− kr 0</div></div>
+      <div class="nw-total"><div style="font-size:14px;font-weight:800">Netto formue</div><div style="font-size:18px;font-weight:900;color:#16a34a" id="nw-tot">kr 0</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">🔒 EK — Låst vs Tilgjengelig</div><span class="badge bdg-blue" id="eq-avail-badge">kr 0 fri</span></div>
+    <div id="eq-allocation"><div class="empty" style="padding:10px">Legg til eiendommer</div></div>
+  </div>
+  <div class="strip">
+    <div class="scard" style="border-top-color:#16a34a"><div class="scard-lbl">🏘️ EK utleie</div><div class="scard-val" id="s-eq" style="color:#16a34a">kr 0</div></div>
+    <div class="scard" style="border-top-color:#2563eb"><div class="scard-lbl">📈 Aksjer+krypto</div><div class="scard-val" id="s-inv" style="color:#2563eb">kr 0</div></div>
+    <div class="scard" style="border-top-color:#d97706"><div class="scard-lbl">📊 Avg. yield</div><div class="scard-val" id="s-yield" style="color:#d97706">0%</div></div>
+    <div class="scard" style="border-top-color:#dc2626"><div class="scard-lbl">💳 Total gjeld</div><div class="scard-val" id="s-debt" style="color:#dc2626">kr 0</div></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">📈 Formuesutvikling</div><button class="btn-green btn-sm" onclick="logWealth()">Logg i dag</button></div>
+    <div style="display:flex;gap:10px;margin-bottom:10px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:12px;color:#64748b">Vekstrate/år:</span>
+      <input class="fi" id="chart-growth" type="number" value="4" step="0.5" min="0" max="30" style="width:70px;margin:0;padding:6px 10px;font-size:13px;" oninput="refreshCharts()"/>
+      <span style="font-size:11px;color:#94a3b8">% (prognose)</span>
+    </div>
+    <div style="height:200px"><canvas id="wealthChart"></canvas></div>
+    <div id="wealth-hint" style="font-size:11px;color:#94a3b8;text-align:center;margin-top:9px">Trykk "Logg i dag" for å bygge historikken. Stiplet linje = prognose basert på valgt vekstrate.</div>
+    <div id="wealth-stats" style="display:none;margin-top:10px;padding:10px;background:#f8fafc;border-radius:10px;font-size:12px;color:#64748b;line-height:1.7"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+    <div class="card" style="margin-bottom:0"><div class="card-hdr" style="margin-bottom:10px"><div class="card-ttl">Aktiva</div></div><div style="height:160px"><canvas id="pieChart"></canvas></div></div>
+    <div class="card" style="margin-bottom:0"><div class="card-hdr" style="margin-bottom:10px"><div class="card-ttl">Cashflow</div></div><div style="height:160px"><canvas id="cfChart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">🤖 Handlingsplan</div><span class="badge bdg-purple">AI-drevet</span></div>
+    <div id="insights"><div class="empty">Legg inn data for analyse</div></div>
+  </div>
+</div>
+
+<!-- EIENDOM -->
+
+<div class="page" id="pg-properties">
+  <div style="height:13px"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
+    <div style="font-size:18px;font-weight:800">🏘️ Mine eiendommer</div>
+    <button class="btn-green btn-sm" onclick="toggleForm('prop-form')">+ Legg til</button>
+  </div>
+  <div class="form-box" id="prop-form">
+    <div class="form-section">Grunninfo</div>
+    <div class="fi-2col">
+      <div class="fi-group"><label class="fi-label">Navn</label><input class="fi" id="pf-name" placeholder="Leilighet Stavanger"/></div>
+      <div class="fi-group"><label class="fi-label">Type</label><select class="fi" id="pf-proptype" onchange="togglePropFields()"><option value="rental">Utleie</option><option value="primary">Primærbolig</option></select></div>
+      <div class="fi-group"><label class="fi-label">Kjøpspris (kr)</label><input class="fi fnum" id="pf-buy" type="text" inputmode="decimal" placeholder="0"/></div>
+      <div class="fi-group"><label class="fi-label">Nåverdi (kr)</label><input class="fi fnum" id="pf-val" type="text" inputmode="decimal" placeholder="0"/></div>
+      <div class="fi-group"><label class="fi-label">Størrelse (kvm)</label><input class="fi fnum" id="pf-sqm" type="text" inputmode="decimal" placeholder="0"/></div>
+    </div>
+    <div class="fi-group"><label class="fi-label">Adresse</label><input class="fi" id="pf-addr" placeholder="Gateadresse"/></div>
+    <div id="pf-rental-fields">
+      <div class="form-section">Inntekter og driftskostnader</div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Månedlig leie (kr)</label><input class="fi fnum" id="pf-rent" type="text" inputmode="decimal" placeholder="0"/></div>
+        <div class="fi-group"><label class="fi-label">Driftskostnader/mnd (kr)</label><input class="fi fnum" id="pf-exp" type="text" inputmode="decimal" placeholder="fellesutg. etc."/></div>
+      </div>
+      <div style="background:#dcfce7;border-radius:8px;padding:9px 12px;font-size:11px;color:#166534;margin-bottom:9px">💡 Skatt 22% på: leie − driftskostnader − rentekostnader. Rentene ER fradragsberettiget i norsk utleiebeskatning.</div>
+    </div>
+    <div id="pf-primary-fields" style="display:none">
+      <div class="form-section">Primærbolig — ingen leieinntekt</div>
+      <div class="fi-group"><label class="fi-label">Månedlige boligkostnader (kr)</label><input class="fi fnum" id="pf-hcost" type="text" inputmode="decimal" placeholder="fellesutg. etc."/></div>
+    </div>
+    <div class="form-section">Boliglån</div>
+    <div class="fi-2col">
+      <div class="fi-group"><label class="fi-label">Lånebeløp (kr)</label><input class="fi fnum" id="pf-loan" type="text" inputmode="decimal" placeholder="0"/></div>
+      <div class="fi-group"><label class="fi-label">Rente (% p.a.)</label><input class="fi fdec" id="pf-rate" type="text" inputmode="decimal" placeholder="5.5"/></div>
+      <div class="fi-group"><label class="fi-label">Løpetid (år)</label><input class="fi fnum" id="pf-years" type="text" inputmode="decimal" placeholder="25"/></div>
+      <div class="fi-group"><label class="fi-label">Lånetype</label><select class="fi" id="pf-ltype"><option value="annuity">Annuitetslån</option><option value="serial">Serielån</option></select></div>
+      <div class="fi-group"><label class="fi-label">Innskutt EK (kr)</label><input class="fi fnum" id="pf-ek" type="text" inputmode="decimal" placeholder="0"/></div>
+    </div>
+    <div class="btn-row"><button class="btn-green btn-full" onclick="saveProp()">Lagre eiendom</button><button class="btn-ghost" onclick="toggleForm('prop-form')">Avbryt</button></div>
+  </div>
+  <div id="prop-list"><div class="empty">Ingen eiendommer ennå</div></div>
+</div>
+
+<!-- ANALYSE -->
+
+<div class="page" id="pg-calc">
+  <div style="height:13px"></div>
+  <div class="inner-tabs">
+    <button class="inner-tab on" onclick="showTab('t-buy',this)">Kjøpsanalyse</button>
+    <button class="inner-tab" onclick="showTab('t-sim',this)">Simulering</button>
+    <button class="inner-tab" onclick="showTab('t-sc',this)">Scenarioer</button>
+    <button class="inner-tab" onclick="showTab('t-mc',this)">Lånekalk.</button>
+    <button class="inner-tab" onclick="showTab('t-mkt',this)">Marked</button>
+  </div>
+  <div id="t-buy">
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">🔍 Er dette en god investering?</div></div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Prisantydning (kr)</label><input class="fi fnum" id="ca-price" type="text" inputmode="decimal" placeholder="0" oninput="calcA()"/></div>
+        <div class="fi-group"><label class="fi-label">Forv. månedlig leie (kr)</label><input class="fi fnum" id="ca-rent" type="text" inputmode="decimal" placeholder="0" oninput="calcA()"/></div>
+        <div class="fi-group"><label class="fi-label">Driftskostnader/mnd (kr)</label><input class="fi fnum" id="ca-exp" type="text" inputmode="decimal" placeholder="0" oninput="calcA()"/></div>
+        <div class="fi-group"><label class="fi-label">Egenkapital (kr)</label><input class="fi fnum" id="ca-eq" type="text" inputmode="decimal" placeholder="0" oninput="calcA()"/></div>
+        <div class="fi-group"><label class="fi-label">Rente (%)</label><input class="fi fdec" id="ca-rate" type="text" inputmode="decimal" value="5.5" oninput="calcA()"/></div>
+        <div class="fi-group"><label class="fi-label">Prisvekst/år (%)</label><input class="fi fdec" id="ca-growth" type="text" inputmode="decimal" value="4" oninput="calcA()"/></div>
+        <div class="fi-group"><label class="fi-label">Låneperiode (år)</label><input class="fi fnum" id="ca-years" type="text" inputmode="decimal" value="25" oninput="calcA()"/></div>
+        <div class="fi-group"><label class="fi-label">Størrelse (kvm)</label><input class="fi fnum" id="ca-sqm" type="text" inputmode="decimal" placeholder="0" oninput="calcA()"/></div>
+      </div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Analyseperiode</label><select class="fi" id="ca-hor" onchange="calcA()"><option value="3">3 år</option><option value="5" selected>5 år</option><option value="7">7 år</option><option value="10">10 år</option></select></div>
+        <div class="fi-group"><label class="fi-label">Lånetype</label><select class="fi" id="ca-lt" onchange="calcA()"><option value="annuity">Annuitetslån</option><option value="serial">Serielån</option></select></div>
+      </div>
+      <div id="ar"></div>
+    </div>
+    <div class="card"><div class="card-hdr"><div class="card-ttl">💰 Hva kan du kjøpe?</div><span class="badge bdg-blue">Basert på data</span></div><div id="aff"><div class="empty" style="padding:10px">Legg inn data</div></div></div>
+  </div>
+  <div id="t-sim" style="display:none">
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">📈 Formuesimulering</div><span class="badge bdg-purple">AI-drevet</span></div>
+      <div class="form-section">Startpunkt</div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Startformue (kr)</label><input class="fi fnum" id="sim-start" type="text" inputmode="decimal" placeholder="Auto fra data"/></div>
+        <div class="fi-group"><label class="fi-label">Antall år</label><input class="fi fnum" id="sim-yrs" type="text" inputmode="decimal" value="10"/></div>
+        <div class="fi-group"><label class="fi-label">Målbeløp (kr)</label><input class="fi fnum" id="sim-tgt" type="text" inputmode="decimal" placeholder="0"/></div>
+      </div>
+      <div class="form-section">Månedlig sparing per aktivaklasse</div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">🏦 Til bankkonto (kr)</label><input class="fi fnum" id="sim-bank" type="text" inputmode="decimal" placeholder="2 000"/></div>
+        <div class="fi-group"><label class="fi-label">📈 Til aksjer/fond (kr)</label><input class="fi fnum" id="sim-stk" type="text" inputmode="decimal" placeholder="3 000"/></div>
+        <div class="fi-group"><label class="fi-label">₿ Til krypto (kr)</label><input class="fi fnum" id="sim-cry" type="text" inputmode="decimal" placeholder="0"/></div>
+      </div>
+      <div class="form-section">Forventet avkastning per år</div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Eiendomsvekst (%)</label><input class="fi fdec" id="sim-pg" type="text" inputmode="decimal" value="4"/></div>
+        <div class="fi-group"><label class="fi-label">Aksjer/fond (%)</label><input class="fi fdec" id="sim-sg" type="text" inputmode="decimal" value="7"/></div>
+        <div class="fi-group"><label class="fi-label">Krypto (%)</label><input class="fi fdec" id="sim-cg" type="text" inputmode="decimal" value="10"/></div>
+        <div class="fi-group"><label class="fi-label">Bank/sparing (%)</label><input class="fi fdec" id="sim-bg" type="text" inputmode="decimal" value="3"/></div>
+      </div>
+      <div class="form-section">🏘️ Planlagte eiendomskjøp</div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Kjøpsfrekvens</label>
+          <select class="fi" id="sim-pfreq">
+            <option value="0">Ingen nye kjøp</option>
+            <option value="1">Hvert år</option>
+            <option value="2">Hvert 2. år</option>
+            <option value="3">Hvert 3. år</option>
+            <option value="4">Hvert 4. år</option>
+            <option value="5">Hvert 5. år</option>
+          </select>
+        </div>
+        <div class="fi-group"><label class="fi-label">Verdi per eiendom (kr)</label><input class="fi fnum" id="sim-pval" type="text" inputmode="decimal" placeholder="3 000 000"/></div>
+        <div class="fi-group"><label class="fi-label">EK per kjøp (kr)</label><input class="fi fnum" id="sim-pek" type="text" inputmode="decimal" placeholder="500 000"/></div>
+        <div class="fi-group"><label class="fi-label">Forv. leie/mnd (kr)</label><input class="fi fnum" id="sim-prent" type="text" inputmode="decimal" placeholder="12 000"/></div>
+        <div class="fi-group"><label class="fi-label">Driftskostn./mnd (kr)</label><input class="fi fnum" id="sim-pexp" type="text" inputmode="decimal" placeholder="3 000"/></div>
+      </div>
+      <button class="btn-green btn-full" onclick="runSim()">Kjør simulering</button>
+      <div id="sim-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <div id="t-sc" style="display:none">
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">⚖️ Scenariokomparing</div><span class="badge bdg-orange">3 strategier</span></div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Tidshorisont (år)</label><input class="fi fnum" id="sc-yrs" type="text" inputmode="decimal" value="10"/></div>
+        <div class="fi-group"><label class="fi-label">Kapital/mnd (kr)</label><input class="fi fnum" id="sc-cap" type="text" inputmode="decimal" placeholder="10 000"/></div>
+        <div class="fi-group"><label class="fi-label">Eiendomsvekst (%/år)</label><input class="fi fdec" id="sc-pg" type="text" inputmode="decimal" value="4"/></div>
+        <div class="fi-group"><label class="fi-label">Aksjeavkastning (%/år)</label><input class="fi fdec" id="sc-sg" type="text" inputmode="decimal" value="7"/></div>
+      </div>
+      <button class="btn-green btn-full" onclick="runSc()">Sammenlign</button>
+      <div id="sc-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <div id="t-mc" style="display:none">
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">🏦 Lånekalkulator</div></div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Lånebeløp (kr)</label><input class="fi fnum" id="mc-amt" type="text" inputmode="decimal" placeholder="3 000 000" oninput="calcMC()"/></div>
+        <div class="fi-group"><label class="fi-label">Rente (%)</label><input class="fi fdec" id="mc-rate" type="text" inputmode="decimal" value="5.5" oninput="calcMC()"/></div>
+        <div class="fi-group"><label class="fi-label">Løpetid (år)</label><input class="fi fnum" id="mc-yrs" type="text" inputmode="decimal" value="25" oninput="calcMC()"/></div>
+        <div class="fi-group"><label class="fi-label">Type</label><select class="fi" id="mc-type" onchange="calcMC()"><option value="annuity">Annuitetslån</option><option value="serial">Serielån</option></select></div>
+      </div>
+      <div id="mc-result"></div>
+    </div>
+  </div>
+  <div id="t-mkt" style="display:none">
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">🗺️ Leiemarked</div><span class="badge bdg-blue">Rogaland</span></div>
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Område</label><input class="fi" id="mkt-area" placeholder="Sandnes sentrum"/></div>
+        <div class="fi-group"><label class="fi-label">Leie/kvm (kr)</label><input class="fi fnum" id="mkt-rsqm" type="text" inputmode="decimal" placeholder="150" oninput="calcMkt()"/></div>
+        <div class="fi-group"><label class="fi-label">Pris/kvm (kr)</label><input class="fi fnum" id="mkt-psqm" type="text" inputmode="decimal" placeholder="35 000" oninput="calcMkt()"/></div>
+        <div class="fi-group"><label class="fi-label">Ledighet (%)</label><input class="fi fdec" id="mkt-vac" type="text" inputmode="decimal" value="2" oninput="calcMkt()"/></div>
+      </div>
+      <div id="mkt-result"></div>
+      <button class="btn-green btn-full" style="margin-top:11px" onclick="saveMkt()">Lagre område</button>
+    </div>
+    <div class="card"><div class="card-hdr"><div class="card-ttl">Lagrede markeder</div></div><div id="mkt-list"><div class="empty">Ingen lagret</div></div></div>
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">🔗 Lenker</div></div>
+      <div class="link-item" onclick="window.open('https://www.finn.no/realestate/lettings/search.html?location=1.22046.20058','_blank')"><div class="link-dot" style="background:#e11d48"></div><div class="link-content"><div class="link-title">Finn.no — Sandnes</div></div></div>
+      <div class="link-item" onclick="window.open('https://www.finn.no/realestate/lettings/search.html?location=1.22046.20022','_blank')"><div class="link-dot" style="background:#e11d48"></div><div class="link-content"><div class="link-title">Finn.no — Stavanger</div></div></div>
+      <div class="link-item" onclick="window.open('https://eiendomsverdi.no','_blank')"><div class="link-dot" style="background:#2563eb"></div><div class="link-content"><div class="link-title">Eiendomsverdi.no</div></div></div>
+      <div class="link-item" onclick="window.open('https://www.ssb.no/bygg-bolig-og-eiendom','_blank')"><div class="link-dot" style="background:#16a34a"></div><div class="link-content"><div class="link-title">SSB Boligprisindeks</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BUDSJETT -->
+
+<div class="page" id="pg-budget">
+  <div style="height:13px"></div>
+  <div style="font-size:18px;font-weight:800;margin-bottom:4px">💰 Budsjett</div>
+  <div style="font-size:12px;color:#64748b;margin-bottom:13px">Klikk verdier for å redigere</div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">💵 Inntekter</div><button class="badge bdg-green" onclick="showInlineAdd('add-income')" style="cursor:pointer">+ Legg til</button></div>
+    <div id="bl-income"><div class="empty" style="padding:8px">Ingen inntekter ennå</div></div>
+    <div class="inline-add" id="add-income">
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Navn (f.eks. Lønn)</label><input class="fi" id="ai-name" placeholder="Lønn"/></div>
+        <div class="fi-group"><label class="fi-label">Beløp/mnd (kr)</label><input class="fi fnum" id="ai-amt" type="text" inputmode="decimal" placeholder="50 000"/></div>
+      </div>
+      <div class="btn-row"><button class="btn-green" onclick="addBudgetItem('income')" style="flex:1">Legg til</button><button class="btn-ghost" onclick="hideInlineAdd('add-income')">Avbryt</button></div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="font-weight:700">Total inntekt/mnd</span><span style="font-weight:900;font-size:16px;color:#16a34a" id="bt-inc">kr 0</span></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">🏦 Månedlig sparing</div><button class="badge bdg-blue" onclick="showInlineAdd('add-savings')" style="cursor:pointer">+ Legg til</button></div>
+    <div id="bl-savings"><div class="empty" style="padding:8px">Ingen sparing registrert</div></div>
+    <div class="inline-add" id="add-savings">
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Navn (f.eks. ASK Fond)</label><input class="fi" id="as-name" placeholder="DNB ASK"/></div>
+        <div class="fi-group"><label class="fi-label">Type</label><select class="fi" id="as-type"><option value="bank">Bankkonto</option><option value="stocks">Aksjer/fond</option><option value="crypto">Krypto</option><option value="other">Annet</option></select></div>
+        <div class="fi-group"><label class="fi-label">Beløp/mnd (kr)</label><input class="fi fnum" id="as-amt" type="text" inputmode="decimal" placeholder="5 000"/></div>
+        <div class="fi-group"><label class="fi-label">Forv. avkastning/år (%)</label><input class="fi fdec" id="as-ret" type="text" inputmode="decimal" placeholder="7"/></div>
+      </div>
+      <div class="btn-row"><button class="btn-green" onclick="addBudgetItem('savings')" style="flex:1">Legg til</button><button class="btn-ghost" onclick="hideInlineAdd('add-savings')">Avbryt</button></div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="font-weight:700">Total sparing/mnd</span><span style="font-weight:900;font-size:16px;color:#2563eb" id="bt-sav">kr 0</span></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">🧾 Utgifter</div><button class="badge bdg-red" onclick="showInlineAdd('add-expense')" style="cursor:pointer">+ Legg til</button></div>
+    <div id="bl-expenses"><div class="empty" style="padding:8px">Ingen utgifter ennå</div></div>
+    <div class="inline-add" id="add-expense">
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Kategori</label>
+          <select class="fi" id="ae-cat" onchange="toggleCustomCat()">
+            <option value="🏠 Bolig">🏠 Bolig</option><option value="🛒 Mat">🛒 Mat</option>
+            <option value="🚗 Transport">🚗 Transport</option><option value="🔒 Forsikring">🔒 Forsikring</option>
+            <option value="📱 Abonnementer">📱 Abonnementer</option><option value="🏥 Helse">🏥 Helse</option>
+            <option value="👕 Klær">👕 Klær</option><option value="🍽️ Restaurant">🍽️ Restaurant</option>
+            <option value="✈️ Reise">✈️ Reise</option><option value="👶 Barn">👶 Barn</option>
+            <option value="🎓 Utdanning">🎓 Utdanning</option><option value="custom">Egendefinert...</option>
+          </select>
+        </div>
+        <div class="fi-group" id="custom-cat-wrap" style="display:none"><label class="fi-label">Eget navn</label><input class="fi" id="ae-custom" placeholder="Skriv inn..."/></div>
+        <div class="fi-group"><label class="fi-label">Beløp/mnd (kr)</label><input class="fi fnum" id="ae-amt" type="text" inputmode="decimal" placeholder="0"/></div>
+      </div>
+      <div class="btn-row"><button class="btn-green" onclick="addBudgetItem('expense')" style="flex:1">Legg til</button><button class="btn-ghost" onclick="hideInlineAdd('add-expense')">Avbryt</button></div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="font-weight:700">Totale utgifter/mnd</span><span style="font-weight:900;font-size:16px;color:#dc2626" id="bt-exp">kr 0</span></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">📋 Budsjettanalyse</div></div>
+    <div id="b-summary"><div class="empty" style="padding:8px">Fyll inn inntekter</div></div>
+    <div style="height:180px;margin-top:13px"><canvas id="budgetChart"></canvas></div>
+  </div>
+</div>
+
+<!-- MÅL -->
+
+<div class="page" id="pg-goals">
+  <div style="height:13px"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
+    <div style="font-size:18px;font-weight:800">🎯 Mine mål</div>
+    <button class="btn-green btn-sm" onclick="toggleForm('goal-form')">+ Legg til</button>
+  </div>
+  <div class="form-box" id="goal-form">
+    <div class="fi-2col">
+      <div class="fi-group"><label class="fi-label">Målnavn</label><input class="fi" id="gf-name" placeholder="f.eks. Finansielt fri"/></div>
+      <div class="fi-group"><label class="fi-label">Type mål</label>
+        <select class="fi" id="gf-type" onchange="onGT()">
+          <option value="property">🏘️ Ny eiendom</option><option value="freedom">🏝️ Finansielt fri</option>
+          <option value="savings">💰 Sparemål</option><option value="debt">💳 Nedbetal gjeld</option>
+          <option value="vacation">✈️ Ferie</option><option value="investment">📈 Investering</option>
+          <option value="custom">⭐ Eget mål</option>
+        </select>
+      </div>
+      <div class="fi-group"><label class="fi-label">Målbeløp (kr)</label><input class="fi fnum" id="gf-tgt" type="text" inputmode="decimal" placeholder="0"/></div>
+      <div class="fi-group"><label class="fi-label">Nåværende (kr) — auto-fylt</label><input class="fi fnum" id="gf-cur" type="text" inputmode="decimal" placeholder="Velg type for auto-fyll"/></div>
+      <div class="fi-group"><label class="fi-label">Mnd. sparing (kr)</label><input class="fi fnum" id="gf-mon" type="text" inputmode="decimal" placeholder="0"/></div>
+      <div class="fi-group"><label class="fi-label">Ønsket dato</label><input class="fi" id="gf-date" type="month"/></div>
+    </div>
+    <div class="fi-group"><label class="fi-label">Notater</label><input class="fi" id="gf-notes" placeholder="Beskriv målet..."/></div>
+    <div class="btn-row"><button class="btn-green btn-full" onclick="saveGoal()">Lagre mål</button><button class="btn-ghost" onclick="toggleForm('goal-form')">Avbryt</button></div>
+  </div>
+  <div id="goal-list"><div class="empty">Ingen mål ennå</div></div>
+</div>
+
+<!-- AI CHAT -->
+
+<div class="page" id="pg-ai">
+  <div style="height:13px"></div>
+  <div style="font-size:18px;font-weight:800;margin-bottom:4px">🤖 Wealth AI</div>
+  <div style="font-size:12px;color:#64748b;margin-bottom:13px">Din personlige formuesrådgiver — kjenner porteføljen din</div>
+  <div class="card" style="padding:14px">
+    <div class="chat-wrap">
+      <div class="chat-msgs" id="chat-msgs"><div class="msg ai">Hei! Jeg kjenner porteføljen din og kan gi konkrete råd om eiendom, skatt, strategi og neste steg. Hva vil du vite?</div></div>
+      <div class="chat-sugs" id="chat-sugs">
+        <button class="chat-sug" onclick="sendSug(this)">Hva bør jeg gjøre nå?</button>
+        <button class="chat-sug" onclick="sendSug(this)">Kan jeg kjøpe ny eiendom?</button>
+        <button class="chat-sug" onclick="sendSug(this)">Hvordan nå finansiell frihet?</button>
+        <button class="chat-sug" onclick="sendSug(this)">Analyser porteføljen min</button>
+        <button class="chat-sug" onclick="sendSug(this)">Skatteoptimalisering tips</button>
+      </div>
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chat-input" placeholder="Skriv her..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+        <button class="chat-send" onclick="sendChat()">&#9658;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MER -->
+
+<div class="page" id="pg-more">
+  <div style="height:13px"></div>
+  <div class="section-hdr">👤 Konto</div>
+  <div class="card" id="login-card">
+    <div id="login-view">
+      <div style="text-align:center;padding:10px 0 18px">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#15803d);margin:0 auto 12px;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div style="font-size:16px;font-weight:800" id="profile-name-display">Ikke logget inn</div>
+        <div style="font-size:12px;color:#94a3b8" id="profile-email-display">Logg inn for å synkronisere</div>
+      </div>
+      <div id="login-form-area">
+        <div class="fi-group"><label class="fi-label">E-post</label><input class="fi" id="login-email" type="email" placeholder="din@epost.no"/></div>
+        <div class="fi-group"><label class="fi-label">Passord</label><input class="fi" id="login-pass" type="password" placeholder="••••••••"/></div>
+        <button class="btn-green btn-full" onclick="doLogin()">Logg inn</button>
+        <div style="text-align:center;margin-top:10px">
+          <span style="font-size:12px;color:#94a3b8">Ingen konto?</span>
+          <button style="background:none;border:none;color:#16a34a;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit" onclick="toggleSignup()">Opprett konto</button>
+        </div>
+      </div>
+      <div id="signup-form-area" style="display:none">
+        <div class="fi-group"><label class="fi-label">Fullt navn</label><input class="fi" id="signup-name" placeholder="Ola Nordmann"/></div>
+        <div class="fi-group"><label class="fi-label">E-post</label><input class="fi" id="signup-email" type="email" placeholder="din@epost.no"/></div>
+        <div class="fi-group"><label class="fi-label">Passord</label><input class="fi" id="signup-pass" type="password" placeholder="Velg passord"/></div>
+        <div class="fi-group"><label class="fi-label">Bekreft passord</label><input class="fi" id="signup-pass2" type="password" placeholder="Gjenta passord"/></div>
+        <button class="btn-green btn-full" onclick="doSignup()">Opprett konto</button>
+        <div style="text-align:center;margin-top:10px">
+          <span style="font-size:12px;color:#94a3b8">Har du konto?</span>
+          <button style="background:none;border:none;color:#16a34a;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit" onclick="toggleSignup()">Logg inn</button>
+        </div>
+      </div>
+      <div id="profile-area" style="display:none">
+        <div style="display:flex;gap:9px;margin-bottom:12px">
+          <div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:11px;text-align:center"><div style="font-size:10px;color:#16a34a;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Status</div><div style="font-size:13px;font-weight:800;color:#16a34a">PRO</div></div>
+          <div style="flex:1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:11px;text-align:center"><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Medlem siden</div><div style="font-size:13px;font-weight:800" id="profile-since">—</div></div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0"><span style="font-size:12px;color:#64748b">Synkronisering</span><span style="font-size:12px;font-weight:700;color:#16a34a">✓ Aktiv</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0"><span style="font-size:12px;color:#64748b">Sist lagret</span><span style="font-size:12px;font-weight:600" id="profile-lastsave">—</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span style="font-size:12px;color:#64748b">Enheter</span><span style="font-size:12px;font-weight:600">1 aktiv</span></div>
+        </div>
+        <button class="btn-ghost btn-full" onclick="doLogout()" style="color:#dc2626;border-color:#fecaca">Logg ut</button>
+      </div>
+    </div>
+  </div>
+  <div class="section-hdr">💳 Personlige lån</div>
+  <div class="card">
+    <div class="card-hdr"><div><div class="card-ttl">Billån, kredittkort m.m.</div><div style="font-size:11px;color:#94a3b8;margin-top:2px">Boliglån legges under Eiendom</div></div><button class="badge bdg-red" onclick="toggleForm('loan-form')" style="cursor:pointer">+ Legg til</button></div>
+    <div class="form-box" id="loan-form">
+      <div class="fi-2col">
+        <div class="fi-group"><label class="fi-label">Navn</label><input class="fi" id="lf-name" placeholder="Billån DNB"/></div>
+        <div class="fi-group"><label class="fi-label">Type</label><select class="fi" id="lf-type"><option value="annuity">Annuitetslån</option><option value="serial">Serielån</option><option value="credit">Kredittkort</option></select></div>
+        <div class="fi-group"><label class="fi-label">Beløp (kr)</label><input class="fi fnum" id="lf-amt" type="text" inputmode="decimal" placeholder="0"/></div>
+        <div class="fi-group"><label class="fi-label">Rente (%)</label><input class="fi fdec" id="lf-rate" type="text" inputmode="decimal" placeholder="5.5"/></div>
+        <div class="fi-group"><label class="fi-label">Løpetid (år)</label><input class="fi fnum" id="lf-yrs" type="text" inputmode="decimal" placeholder="5"/></div>
+      </div>
+      <div class="btn-row"><button class="btn-green btn-full" onclick="saveLoan()">Lagre</button><button class="btn-ghost" onclick="toggleForm('loan-form')">Avbryt</button></div>
+    </div>
+    <div id="loan-list"><div class="empty">Ingen personlige lån</div></div>
+  </div>
+  <div class="section-hdr">📝 Notater</div>
+  <div class="card"><div class="card-hdr"><div class="card-ttl">Deal-notater</div><span class="badge bdg-yellow">Privat</span></div><textarea class="notes-ta" id="notes-ta" placeholder="Lim inn tall, analyse, meglernotater..."></textarea></div>
+  <div class="section-hdr">🔗 Lenker</div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">Mine lenker</div><button class="badge bdg-green" onclick="toggleForm('link-form')" style="cursor:pointer">+ Legg til</button></div>
+    <div class="form-box" id="link-form">
+      <div class="fi-group"><label class="fi-label">Tittel</label><input class="fi" id="lnk-title" placeholder="Tittel"/></div>
+      <div class="fi-group"><label class="fi-label">URL</label><input class="fi" id="lnk-url" placeholder="https://..."/></div>
+      <div class="fi-group"><label class="fi-label">Type</label><select class="fi" id="lnk-tag"><option value="property">Boligannonse</option><option value="contact">Kontakt</option><option value="deal">Deal</option><option value="other">Annet</option></select></div>
+      <div class="btn-row"><button class="btn-green" style="flex:1" onclick="saveLink()">Lagre</button><button class="btn-ghost" onclick="toggleForm('link-form')">Avbryt</button></div>
+    </div>
+    <div class="tags"><button class="tag-btn on" onclick="fltr('all',this)">Alle</button><button class="tag-btn" onclick="fltr('property',this)">Boliger</button><button class="tag-btn" onclick="fltr('contact',this)">Kontakter</button><button class="tag-btn" onclick="fltr('deal',this)">Deals</button></div>
+    <div id="link-list"></div><div class="empty" id="link-empty">Ingen lenker</div>
+  </div>
+</div>
+
+<!-- NAV -->
+
+<nav class="nav">
+  <button class="nav-btn on" id="nav-overview" onclick="navTo('overview')">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Oversikt
+  </button>
+  <button class="nav-btn" id="nav-properties" onclick="navTo('properties')">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>Eiendom
+  </button>
+  <button class="nav-btn" id="nav-calc" onclick="navTo('calc')">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>Analyse
+  </button>
+  <button class="nav-btn" id="nav-budget" onclick="navTo('budget')">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>Budsjett
+  </button>
+  <button class="nav-btn" id="nav-goals" onclick="navTo('goals')">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>Mål
+  </button>
+  <button class="nav-btn" id="nav-ai" onclick="navTo('ai')">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>AI
+  </button>
+  <button class="nav-btn" id="nav-more" onclick="navTo('more')">
+    <div class="nav-icon"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></div>Mer
+  </button>
+</nav>
+<script>
+const KEY='wOS_v8';
+const COLS=['#16a34a','#2563eb','#9333ea','#0891b2','#d97706','#e11d48','#0f766e','#7c3aed'];
+const TR=0.22,TS=0.378;
+const DEFAULT_GROWTH=0.04; // 4% annual property appreciation
+let D={properties:[],loans:[],goals:[],savings:[],links:[],incomes:[],budgetSavings:[],expenses:[],notes:'',wealthHistory:[],markets:[]};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+function load(){try{const d=localStorage.getItem(KEY);if(d)D={...D,...JSON.parse(d)};
+// Migrate from v7
+if(!d){const v7=localStorage.getItem('wOS_v7');if(v7)D={...D,...JSON.parse(v7)};}
+}catch(e){}}
+
+// ── NUMBER FORMATTING ──
+function parseN(v){return parseFloat(String(v||'').replace(/\s/g,'').replace(',','.').replace(/[^\d.-]/g,''))||0;}
+function fmt(n){return Math.round(Number(n||0)).toLocaleString('nb-NO');}
+function fmtD(n,d=2){return Number(n||0).toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtK(n){const v=Number(n||0);if(Math.abs(v)>=1000000)return fmtD(v/1000000,2)+' mill.';return fmt(v);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function initFmt(){
+document.querySelectorAll('.fnum:not([data-fi])').forEach(el=>{
+el.dataset.fi='1';
+el.addEventListener('focus',function(){const r=parseN(this.value);this.value=r||'';});
+el.addEventListener('blur',function(){const r=parseN(this.value);this.value=r?fmt(r):'';});
+});
+document.querySelectorAll('.fdec:not([data-fi])').forEach(el=>{
+el.dataset.fi='1';
+el.addEventListener('focus',function(){const r=parseN(this.value);this.value=r||'';});
+el.addEventListener('blur',function(){
+const r=parseN(this.value);
+if(r){this.value=Number.isInteger(r)?String(r):parseFloat(r.toFixed(4)).toString();}
+else this.value='';
+});
+});
+}
+function gv(id){return parseN(document.getElementById(id)?.value);}
+function sfmt(id,v){const e=document.getElementById(id);if(e)e.value=v?fmt(v):'';}
+
+// ── LOAN MATH ──
+function calcLoan(P,r,y,type){
+if(!P||!y)return{avg:0,first:0,last:0,totalInt:0,principalPerYear:0};
+const mr=r/100/12,n=y*12;
+if(type==='serial'){
+const prin=P/n,first=prin+P*mr,last=prin+prin*mr;
+const totalInt=P*mr*(n+1)/2;
+return{avg:prin+P*mr*(n+1)/(2*n),first,last,totalInt,principalPerYear:P/y,type:'serial'};
+}
+if(!r)return{avg:P/n,first:P/n,last:P/n,totalInt:0,principalPerYear:P/y};
+const m=P*(mr*Math.pow(1+mr,n))/(Math.pow(1+mr,n)-1);
+// First year principal repaid for annuity
+const intFirstYear=P*r/100; // approximate
+const principalPerYear=m*12-intFirstYear;
+return{avg:m,first:m,last:m,totalInt:m*n-P,principalPerYear,type:'annuity'};
+}
+
+// ══════════════════════════════════════════════════════════════
+// ██ FIX #1 & #2 & #3: CORRECTED PROPERTY METRICS
+// ══════════════════════════════════════════════════════════════
+// SPEC CHANGES:
+//   1. Tax: taxable = rent - expenses - INTEREST (interest IS deductible)
+//   2. Real Cash Flow = (rent - expenses - mortgage) + (interest * 0.22) [tax shield]
+//   3. ROI = ((netRentalProfit * 0.78) + principalRepaid + appreciation) / initialEK
+// ══════════════════════════════════════════════════════════════
+function propM(p){
+const isR=p.proptype!=='primary';
+const loan=calcLoan(p.loan,p.rate,p.years,p.ltype||'annuity');
+const mMort=loan.avg; // full monthly payment (interest + principal)
+const intMonth=(p.loan||0)*(p.rate||0)/100/12; // monthly interest portion
+const principalMonth=mMort-intMonth; // monthly principal portion
+
+// ── FIX #1: TAX — Interest IS now deducted from taxable income ──
+// Taxable = Rent - Operating Expenses - Interest
+const taxableR=isR?Math.max(0,(p.rent||0)-(p.expenses||0)-intMonth):0;
+const rTax=taxableR*TR; // 22% rental tax
+
+// ── FIX #2: REAL CASH FLOW — includes tax shield ──
+// Real Cash Flow = (Rent - Expenses - Full Mortgage) + (Interest * 0.22)
+// The second part is the "salary bonus" from the state
+const taxShield=intMonth*TR; // interest tax deduction benefit
+const cfPre=isR?(p.rent||0)-(p.expenses||0)-mMort:-(p.hcost||0)-mMort;
+const cfPost=isR?cfPre+taxShield:cfPre; // real cash flow after tax shield
+
+const val=p.value||p.purchase||0,eq=val-(p.loan||0);
+const grossY=isR&&val?((p.rent||0)*12/val)*100:0;
+const eqIn=p.equityIn||(val-(p.loan||0));
+
+// ── FIX #3: ROI — includes principal repaid + appreciation ──
+// ROI = ((Net Rental Profit × 0.78) + Principal Repaid + Appreciation) / Initial EK
+// Net Rental Profit = Rent - Expenses - Interest (annual)
+const netRentalProfitAnn=isR?((p.rent||0)-(p.expenses||0)-intMonth)*12:0;
+const principalRepaidAnn=principalMonth*12;
+const appreciation=val*DEFAULT_GROWTH; // 4% default
+const roi=isR&&eqIn?((Math.max(0,netRentalProfitAnn)*(1-TR)+principalRepaidAnn+appreciation)/eqIn)*100:0;
+
+const ltv=val?((p.loan||0)/val)*100:0;
+const pSqm=p.sqm?Math.round(val/p.sqm):0,rSqm=isR&&p.sqm?Math.round((p.rent||0)/p.sqm):0;
+const netAnnPost=isR?cfPost*12:0;
+const gainTax=(val-(p.purchase||0))*TR;
+return{loan,mMort,intMonth,principalMonth,cfPre,cfPost,rTax,taxableR,taxShield,eq,grossY,roi,ltv,pSqm,rSqm,netAnnPost,val,gainTax,isR,netRentalProfitAnn,principalRepaidAnn,appreciation};
+}
+
+// ── TOTALS ──
+function tots(){
+const rentals=D.properties.filter(p=>p.proptype!=='primary');
+const primary=D.properties.filter(p=>p.proptype==='primary');
+const pv=D.properties.reduce((s,p)=>s+(p.value||p.purchase||0),0);
+const pd=D.properties.reduce((s,p)=>s+(+p.loan||0),0);
+const peR=rentals.reduce((s,p)=>s+propM(p).eq,0);
+const stk=D.savings.filter(a=>a.type==='stocks').reduce((s,a)=>s+(+a.amount||0),0);
+const cry=D.savings.filter(a=>a.type==='crypto').reduce((s,a)=>s+(+a.amount||0),0);
+const bnk=D.savings.filter(a=>!['stocks','crypto'].includes(a.type)).reduce((s,a)=>s+(+a.amount||0),0);
+const tsav=stk+cry+bnk;
+const pl=D.loans.reduce((s,l)=>s+(+l.amount||0),0);
+const td=pd+pl;
+const nw=pv+tsav-td;
+const tr=rentals.reduce((s,p)=>s+(+p.rent||0),0);
+// Rental real cashflow (with tax shield)
+const rentalCf=rentals.reduce((s,p)=>s+propM(p).cfPost,0);
+// total interest on all loans+mortgages
+const totalIntMonth=D.properties.reduce((s,p)=>s+(p.loan||0)*(p.rate||0)/100/12,0)
++D.loans.reduce((s,l)=>s+(l.amount||0)*(l.rate||0)/100/12,0);
+const intTaxRed=totalIntMonth*TR;
+const ys=rentals.map(p=>propM(p).grossY).filter(y=>y>0);
+const ay=ys.length?ys.reduce((a,b)=>a+b)/ys.length:0;
+const ti=D.incomes.reduce((s,i)=>s+(+i.amount||0),0);
+const tbs=D.budgetSavings.reduce((s,i)=>s+(+i.amount||0),0);
+const texp=D.expenses.reduce((s,e)=>s+(+e.amount||0),0);
+const rem=ti-tbs-texp;
+const sr=ti?tbs/ti*100:0;
+let totalLocked=0,totalAvailable=0;
+const eqD=[];
+primary.forEach(p=>{const val=p.value||p.purchase||0,eq=propM(p).eq,locked=val*0.10,avail=Math.max(0,eq-locked);totalLocked+=locked;totalAvailable+=avail;eqD.push({name:p.name,type:'Primærbolig (10% krav)',val,eq,locked,avail});});
+rentals.forEach(p=>{const val=p.value||p.purchase||0,eq=propM(p).eq,locked=val*0.15,avail=Math.max(0,eq-locked);totalLocked+=locked;totalAvailable+=avail;eqD.push({name:p.name,type:'Utleie (15% krav)',val,eq,locked,avail});});
+totalAvailable+=bnk;
+eqD.push({name:'Bank og sparing',type:'Likvid — 100% fri',val:bnk,eq:bnk,locked:0,avail:bnk});
+return{pv,pd,peR,stk,cry,bnk,tsav,pl,td,nw,tr,rentalCf,intTaxRed,totalIntMonth,ay,ti,tbs,texp,rem,sr,rentals,primary,eqD,totalLocked,totalAvailable};
+}
+
+// ── CHARTS ──
+let C={};
+Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+Chart.defaults.font.size=11;
+function initCharts(){
+C.wealth=new Chart(document.getElementById('wealthChart'),{type:'line',data:{labels:[],datasets:[
+{label:'Historikk',data:[],borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.12)',fill:true,tension:.4,pointRadius:5,borderWidth:2},
+{label:'Prognose',data:[],borderColor:'#d97706',backgroundColor:'rgba(217,119,6,.06)',fill:false,tension:.4,pointRadius:3,borderWidth:2,borderDash:[6,3]}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10,padding:12}}},scales:{y:{ticks:{callback:v=>'kr '+fmtK(v)},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
+C.pie=new Chart(document.getElementById('pieChart'),{type:'doughnut',data:{labels:['Eiendom','Aksjer','Krypto','Bank','Gjeld'],datasets:[{data:[0,0,0,0,0],backgroundColor:['#16a34a','#2563eb','#9333ea','#0891b2','#dc2626'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:8,font:{size:10}}}},cutout:'60%'}});
+C.cf=new Chart(document.getElementById('cfChart'),{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:[],borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'kr '+fmt(v)},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
+C.budget=new Chart(document.getElementById('budgetChart'),{type:'doughnut',data:{labels:['Utgifter','Sparing','Disponibelt'],datasets:[{data:[0,0,0],backgroundColor:['#dc2626','#2563eb','#16a34a'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:8}}},cutout:'55%'}});
+}
+
+function refreshCharts(){
+const t=tots();
+const gr=parseN(document.getElementById('chart-growth')?.value)||4;
+const histL=D.wealthHistory.map(h=>h.date),histD=D.wealthHistory.map(h=>h.val);
+const base=histD.length>0?histD[histD.length-1]:t.nw;
+let progL=[],progD=[];
+if(base!==0){const now=new Date();for(let i=0;i<=5;i++){progL.push(now.getFullYear()+i+'');progD.push(Math.round(base*Math.pow(1+gr/100,i)));}}
+C.wealth.data.labels=[...histL,...(histL.length>0?progL.slice(1):progL)];
+C.wealth.data.datasets[0].data=[...histD,...Array(histL.length>0?progL.length-1:progL.length).fill(null)];
+C.wealth.data.datasets[1].data=[...Array(histL.length>0?histD.length-1:0).fill(null),(histD.length>0?histD[histD.length-1]:t.nw),...progD.slice(1)];
+if(histD.length)document.getElementById('wealth-hint').style.display='none';
+C.wealth.update();
+const statsEl=document.getElementById('wealth-stats');
+if(D.wealthHistory.length>=2){
+const f=D.wealthHistory[0].val,l=D.wealthHistory[D.wealthHistory.length-1].val,chg=l-f,pct=f?(chg/f)*100:0;
+statsEl.style.display='block';
+statsEl.innerHTML=`📊 Fra kr ${fmtK(f)} → kr ${fmtK(l)} | Endring: <strong style="color:${chg>=0?'#16a34a':'#dc2626'}">kr ${fmtK(chg)} (${fmtD(pct,1)}%)</strong><br> 📈 Prognose (${gr}%/år): 1 år → kr ${fmtK(Math.round(l*(1+gr/100)))}, 5 år → kr ${fmtK(Math.round(l*Math.pow(1+gr/100,5)))}<br> <span style="font-size:10px;color:#94a3b8">Prognosen bruker vekstrate du setter. Reell vekst avhenger av eiendomsmarked, børs og sparing.</span>`;
+} else statsEl.style.display='none';
+C.pie.data.datasets[0].data=[t.pv,t.stk,t.cry,t.bnk,t.td];C.pie.update();
+if(t.rentals.length){
+C.cf.data.labels=t.rentals.map(p=>p.name||'Eiendom');
+const d=t.rentals.map(p=>Math.round(propM(p).cfPost));
+C.cf.data.datasets[0].data=d;C.cf.data.datasets[0].backgroundColor=d.map(v=>v>=0?'#16a34a':'#dc2626');C.cf.update();
+}
+C.budget.data.datasets[0].data=[t.texp,t.tbs,Math.max(0,t.rem)];C.budget.update();
+}
+
+let nwOpen=false;
+function toggleNW(){nwOpen=!nwOpen;document.getElementById('nw-body').classList.toggle('open',nwOpen);document.getElementById('nw-arrow').style.transform=nwOpen?'rotate(180deg)':'';}
+
+function logWealth(){
+const t=tots();
+const inp=prompt('Logg formue for i dag.\nBeregnet netto formue: kr '+fmtK(t.nw)+'\n\nBekreft eller skriv inn manuell verdi (kr):');
+if(inp===null)return;
+const val=parseN(inp)||t.nw;
+const date=new Date().toLocaleDateString('nb-NO',{month:'short',year:'2-digit'});
+D.wealthHistory=D.wealthHistory.filter(h=>h.date!==date);
+D.wealthHistory.push({date,val});
+save();refreshCharts();
+alert('✅ Formue logget: kr '+fmtK(val)+'\nHistorikken er oppdatert.');
+}
+
+function renderEqAllocation(){
+const t=tots();
+document.getElementById('eq-avail-badge').textContent='kr '+fmtK(Math.round(t.totalAvailable))+' tilgjengelig';
+const el=document.getElementById('eq-allocation');
+if(!D.properties.length){el.innerHTML='<div class="empty" style="padding:10px">Legg til eiendommer for å se EK-fordeling</div>';return;}
+let html='';
+t.eqD.forEach(d=>{
+if(d.eq<=0&&d.name!=='Bank og sparing')return;
+const lp=d.eq>0?Math.min(100,d.locked/d.eq*100):0;
+const ap=d.eq>0?Math.min(100,d.avail/d.eq*100):0;
+html+=`<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><div><div style="font-size:13px;font-weight:600">${esc(d.name)}</div><div style="font-size:10px;color:#94a3b8">${d.type}</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:700;color:#16a34a">kr ${fmtK(Math.round(d.avail))} fri</div><div style="font-size:10px;color:#94a3b8">kr ${fmtK(Math.round(d.locked))} låst</div></div></div><div class="eq-bar-bg"><div class="eq-bar-locked" style="width:${lp}%"></div><div class="eq-bar-avail" style="width:${ap}%"></div></div></div>`;
+});
+html+=`<div class="divider"></div><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:12px;color:#64748b"><strong>Total tilgjengelig:</strong><br><span style="font-size:11px">Over min.krav (10% bolig, 15% utleie) + bank</span></div><div style="font-size:16px;font-weight:900;color:#16a34a">kr ${fmtK(Math.round(t.totalAvailable))}</div></div>`;
+el.innerHTML=html;
+}
+
+function updateAll(){
+const t=tots();
+document.getElementById('h-nw').textContent='kr '+fmtK(t.nw);
+document.getElementById('h-sub').textContent='Aktiva kr '+fmtK(t.pv+t.tsav)+' — Gjeld kr '+fmtK(t.td);
+document.getElementById('h-cf').textContent=(t.rentalCf>=0?'+ ':'')+'kr '+fmt(Math.round(t.rentalCf));
+document.getElementById('h-cf-sub').textContent=t.primary.length?'utleie (primærbolig ekskl.)':'inkl. skattefradrag';
+// Estimated annual NW growth: rental CF + principal repaid + appreciation + investment returns
+const annRentalCF=t.rentalCf*12;
+const annPrincipal=t.rentals.reduce((s,p)=>s+propM(p).principalRepaidAnn,0);
+const annAppreciation=t.pv*DEFAULT_GROWTH;
+const annInvReturn=(t.stk+t.cry)*0.07*(1-TS)+t.bnk*0.03;
+const estNWGrowth=annRentalCF+annPrincipal+annAppreciation+annInvReturn+t.tbs*12;
+const estNWGrowthPct=t.nw?((estNWGrowth/t.nw)*100):0;
+document.getElementById('h-nwgrow').textContent=(estNWGrowthPct>=0?'+':'')+fmtD(estNWGrowthPct,1)+'%';
+document.getElementById('h-nwgrow-sub').textContent='kr '+fmtK(Math.round(estNWGrowth));
+// Breakdown rows
+const grRows=[
+{lbl:'🏘️ Prisvekst eiendom (4%/år)',val:annAppreciation},
+{lbl:'🔑 Avdrag / gjeldsnedbet.',val:annPrincipal},
+{lbl:'💰 Netto utleie cashflow',val:annRentalCF},
+{lbl:'📈 Avkastning aksjer/krypto/bank',val:annInvReturn},
+{lbl:'🏦 Månedlig sparing × 12',val:t.tbs*12}
+];
+const grEl=document.getElementById('nwgrow-rows');
+if(grEl)grEl.innerHTML=grRows.map(r=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="color:#475569">${r.lbl}</span><span style="font-weight:700;color:${r.val>=0?'#16a34a':'#dc2626'}">kr ${fmtK(Math.round(r.val))}</span></div>`).join('')+`<div style="display:flex;justify-content:space-between;padding:10px 0;border-top:2px solid #0f172a;margin-top:4px"><span style="font-weight:800;font-size:13px">Total estimert vekst/år</span><span style="font-weight:900;font-size:15px;color:#16a34a">kr ${fmtK(Math.round(estNWGrowth))} (${(estNWGrowthPct>=0?'+':'')+fmtD(estNWGrowthPct,1)}%)</span></div>`;
+document.getElementById('h-inc').textContent='kr '+fmt(t.ti);
+document.getElementById('h-sr').textContent=fmtD(Math.max(0,t.sr))+'%';
+document.getElementById('nw-pv').textContent='kr '+fmtK(t.pv);
+document.getElementById('nw-psub').textContent=D.properties.length+' eiendom(mer)';
+document.getElementById('nw-stk').textContent='kr '+fmtK(t.stk);
+document.getElementById('nw-cry').textContent='kr '+fmtK(t.cry);
+document.getElementById('nw-bnk').textContent='kr '+fmtK(t.bnk);
+document.getElementById('nw-mort').textContent='− kr '+fmtK(t.pd);
+document.getElementById('nw-msub').textContent=D.properties.filter(p=>p.loan>0).length+' boliglån';
+document.getElementById('nw-loans').textContent='− kr '+fmtK(t.pl);
+document.getElementById('nw-tot').textContent='kr '+fmtK(t.nw);
+document.getElementById('s-eq').textContent='kr '+fmtK(t.peR);
+document.getElementById('s-inv').textContent='kr '+fmtK(t.stk+t.cry);
+document.getElementById('s-yield').textContent=fmtD(t.ay)+'%';
+document.getElementById('s-debt').textContent='kr '+fmtK(t.td);
+genNextStep(t);genInsights(t);renderAff(t);renderEqAllocation();refreshCharts();
+}
+
+function genNextStep(t){
+const el=document.getElementById('next-step-wrap');
+if(!D.properties.length&&!D.savings.length&&!t.ti){el.innerHTML='';return;}
+let icon='',title='',text='',btnLabel='',btnAct='';
+const vacant=t.rentals.filter(p=>p.status==='Ledig');
+const ltv=t.pv?(t.pd/t.pv*100):0;
+if(vacant.length){icon='🚨';title='Ledig eiendom — handling kreves';text=`${vacant.map(p=>p.name).join(', ')} gir kr ${fmt(vacant.reduce((s,p)=>s+(p.rent||0),0))}/mnd i tap.`;btnLabel='Se eiendommer';btnAct="navTo('properties')";}
+else if(t.rentalCf>3000&&t.totalAvailable>300000){icon='✅';title='Klar for neste eiendom';text=`Reell cashflow kr ${fmt(Math.round(t.rentalCf))}/mnd + kr ${fmtK(Math.round(t.totalAvailable))} fri EK.`;btnLabel='Kjøpsanalyse';btnAct="navTo('calc')";}
+else if(t.ay>=5&&t.rentalCf>=0){icon='📈';title='Porteføljen overpresterer';text=`Brutto yield ${fmtD(t.ay)}%. Reinvester cashflow i indeksfond.`;btnLabel='Se simulering';btnAct="navTo('calc')";}
+else if(t.sr<10&&t.ti>0){icon='⚠️';title='Øk sparegrad — viktigste trekk nå';text=`${fmtD(t.sr)}% sparegrad er for lavt. Mål 20%+ = kr ${fmt(Math.round(t.ti*0.2))}/mnd.`;btnLabel='Se budsjett';btnAct="navTo('budget')";}
+else if(ltv>80){icon='⚠️';title='Belåningsgrad '+Math.round(ltv)+'% — for høy';text='Sårbar ved renteøkning. Prioriter nedbetaling.';btnLabel='Se analyse';btnAct="navTo('calc')";}
+else if(t.nw>0){icon='📊';title='Logg formuen din i dag';text=`Netto formue kr ${fmtK(t.nw)}. Bygg historikken.`;btnLabel='Logg nå';btnAct='logWealth()';}
+else return;
+el.innerHTML=`<div class="next-step"><div class="ns-icon">${icon}</div><div style="flex:1"><div class="ns-title">${title}</div><div class="ns-text">${text}</div><button class="ns-btn" onclick="${btnAct}">${btnLabel} →</button></div></div>`;
+}
+
+// ── AI INSIGHTS — Updated for corrected tax/cashflow model ──
+function genInsights(t){
+const el=document.getElementById('insights'),ins=[];
+if(!t.rentals.length&&!D.savings.length&&!t.ti){el.innerHTML='<div class="empty">Legg inn data for handlingsplan</div>';return;}
+const ltv=t.pv?(t.pd/t.pv*100):0;
+if(t.rentalCf>5000){
+ins.push({c:'good',h:'💚 Reell cashflow kr '+fmt(Math.round(t.rentalCf))+'/mnd — toppsjiktet',
+b:`Netto etter driftskostnader, terminbeløp og skattefradrag (22% rentefradrag inkludert). Primærboligen er holdt utenfor. Skatten beregnes på leie − driftskostn. − renter.`,
+step:`Neste steg: Reinvester kr ${fmt(Math.round(t.rentalCf))} månedlig i et globalt indeksfond`});
+} else if(t.rentalCf<0&&t.rentals.length>0){
+ins.push({c:'bad',h:'🔴 Negativ reell cashflow kr '+fmt(Math.round(Math.abs(t.rentalCf)))+'/mnd',
+b:`Etter driftskostn., terminbeløp og skattefradrag. Skatt: 22% × (leie − driftskostn. − renter). Renteskattefradraget er allerede inkludert i denne cashflowen.`,
+step:`Neste steg: Forhandle leieøkning, eller ta refinansieringssamtale med banken`});
+}
+if(t.intTaxRed>500){
+ins.push({c:'info',h:`💼 Renteskattefradrag: kr ${fmt(Math.round(t.intTaxRed*12))}/år tilbake`,
+b:`Totale rentekostnader: kr ${fmt(Math.round(t.totalIntMonth))}/mnd = kr ${fmtK(Math.round(t.totalIntMonth*12))}/år. Du får 22% av dette tilbake som skattefradrag: kr ${fmtK(Math.round(t.totalIntMonth*12))} × 22% = kr ${fmt(Math.round(t.intTaxRed*12))}/år. Allerede inkludert i reell cashflow.`,
+step:`Neste steg: Sjekk at alle renteutgifter er korrekt rapportert i skattemeldingen`});
+}
+// ROI insight with new formula
+if(t.rentals.length>0){
+const avgROI=t.rentals.reduce((s,p)=>s+propM(p).roi,0)/t.rentals.length;
+if(avgROI>10){
+ins.push({c:'good',h:`📈 Total ROI etter skatt ${fmtD(avgROI)}% — utmerket`,
+b:`Inkluderer netto leie etter skatt + avdrag (gjeldsnedbet.) + prisvekst (4%/år). Avdrag og prisvekst er formuesbygging selv om det ikke synes på bankkontoen.`,
+step:'Neste steg: Fortsett strategien — ROI inkl. formuesbygging er sterk'});
+}
+}
+if(t.ay>=5){ins.push({c:'good',h:`📈 Brutto yield ${fmtD(t.ay)}% — over markedsnorm (3–4%)`,b:'Din utleieportefølje leverer sterkt. God plattform for neste kjøp.',step:'Neste steg: Ring banken for uforpliktende refinansieringssamtale'});}
+else if(t.ay>0&&t.ay<4){ins.push({c:'warn',h:`📉 Brutto yield ${fmtD(t.ay)}% — under markedsnormen`,b:`Markedsnorm er 4–5%. Leieøkning på kr ${fmt(Math.round((t.pv*0.04/12-t.tr)/Math.max(1,t.rentals.length)))}/mnd per eiendom ville gitt 4%.`,step:'Neste steg: Sjekk Finn.no for sammenlignbare leiepriser'});}
+if(ltv<65&&t.peR>500000){ins.push({c:'good',h:`🛡️ Belåningsgrad ${Math.round(ltv)}% — solid buffer`,b:`Tilgjengelig EK over krav: kr ${fmtK(Math.round(t.totalAvailable))}.`,step:'Neste steg: Ring banken — din EK og yield gir grunnlag for neste kjøp'});}
+else if(ltv>80){ins.push({c:'bad',h:`⚠️ Belåningsgrad ${Math.round(ltv)}% — for høy`,b:`1% renteøkning koster kr ${fmt(Math.round(t.pd*0.01/12))}/mnd ekstra.`,step:`Neste steg: Betal ned kr ${fmtK(Math.round(t.pd-(t.pv*0.75)))} for å nå 75% LTV`});}
+if(t.ti>0){
+if(t.sr<10)ins.push({c:'bad',h:`🔴 Sparegrad ${fmtD(t.sr)}% — kritisk lavt`,b:'Under 10%. Mål 20%+ for formuesbygging.',step:`Neste steg: Finn kr ${fmt(Math.round(t.ti*0.2-t.tbs))}/mnd ekstra i budsjettet`});
+else if(t.sr>=20)ins.push({c:'good',h:`💚 Sparegrad ${fmtD(t.sr)}% — utmerket`,b:`Du sparer kr ${fmt(t.tbs)}/mnd.`,step:'Neste steg: Sørg for ASK for aksjer, høyrentekonto for buffer'});
+}
+el.innerHTML=ins.slice(0,5).map(i=>`<div class="action ${i.c}"><div class="action-headline">${i.h}</div><div class="action-body">${i.b}</div><span class="action-step">${i.step}</span></div>`).join('');
+}
+
+function renderAff(t){
+const el=document.getElementById('aff');
+if(!t.pv&&!t.tsav&&!t.ti){el.innerHTML='<div class="empty" style="padding:10px">Legg inn data</div>';return;}
+const maxLI=t.ti*12*5,avEq=t.totalAvailable,maxP=avEq>0?Math.min(maxLI+avEq,avEq/0.15):0;
+const mon=calcLoan(maxP*0.85,5.5,25,'annuity').avg;
+el.innerHTML=`<div class="metrics" style="margin-bottom:10px">
+<div class="metric"><div class="metric-lbl">Tilgjengelig EK</div><div class="metric-val neutral">kr ${fmtK(Math.round(avEq))}</div></div>
+<div class="metric"><div class="metric-lbl">Maks lån (5x inntekt)</div><div class="metric-val neutral">kr ${fmtK(Math.round(maxLI))}</div></div>
+<div class="metric"><div class="metric-lbl">Maks kjøpspris</div><div class="metric-val good">kr ${fmtK(Math.round(maxP))}</div></div>
+<div class="metric"><div class="metric-lbl">Forv. terminbeløp/mnd</div><div class="metric-val warn">kr ${fmt(Math.round(mon))}</div></div>
+</div>
+<span class="action-step" style="display:block;margin-top:0">${maxP>1000000?`Du kan kjøpe for opp til kr ${fmtK(Math.round(maxP))} basert på tilgjengelig EK over minimumskrav.`:'Bygg opp mer EK for å styrke kjøpekraften.'}</span>`;
+}
+
+// ── PROPERTIES ──
+function togglePropFields(){
+const isP=document.getElementById('pf-proptype').value==='primary';
+document.getElementById('pf-rental-fields').style.display=isP?'none':'block';
+document.getElementById('pf-primary-fields').style.display=isP?'block':'none';
+}
+function saveProp(){
+const ptype=document.getElementById('pf-proptype').value;
+D.properties.push({id:Date.now(),name:document.getElementById('pf-name').value||'Eiendom',address:document.getElementById('pf-addr').value,proptype:ptype,purchase:gv('pf-buy'),value:gv('pf-val'),sqm:gv('pf-sqm'),status:ptype==='primary'?'Eget bruk':'Utleid',rent:gv('pf-rent'),expenses:gv('pf-exp'),hcost:gv('pf-hcost'),loan:gv('pf-loan'),rate:gv('pf-rate'),years:gv('pf-years'),ltype:document.getElementById('pf-ltype').value,equityIn:gv('pf-ek')});
+save();renderProps();updateAll();toggleForm('prop-form');
+['pf-name','pf-addr','pf-buy','pf-val','pf-sqm','pf-rent','pf-exp','pf-hcost','pf-loan','pf-rate','pf-years','pf-ek'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+document.getElementById('pf-proptype').value='rental';togglePropFields();
+}
+function delProp(id){if(!confirm('Slett eiendom?'))return;D.properties=D.properties.filter(p=>p.id!==id);save();renderProps();updateAll();}
+function updP(id,k,v,tx){const p=D.properties.find(p=>p.id===id);if(p){p[k]=tx?v:(parseN(v)||0);save();renderProps();updateAll();}}
+
+function renderProps(){
+const el=document.getElementById('prop-list');
+if(!D.properties.length){el.innerHTML='<div class="empty">Ingen eiendommer ennå</div>';return;}
+const sorted=[...D.properties.filter(p=>p.proptype!=='primary'),...D.properties.filter(p=>p.proptype==='primary')];
+el.innerHTML=sorted.map(p=>{
+const m=propM(p),isPrimary=p.proptype==='primary';
+if(isPrimary){
+return`<div class="prop-card primary-res"><div class="prop-hdr"><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800">${esc(p.name)}</div><div style="font-size:12px;color:#64748b">${esc(p.address||'')}${p.sqm?' — '+p.sqm+' kvm':''}</div><div style="font-size:11px;color:#94a3b8;margin-top:3px">🏡 Primærbolig — teller i formue, IKKE i utleiemetrikker. 10% EK låst.</div>${p.loan?`<div style="font-size:11px;color:#64748b;margin-top:2px">Lån: kr ${fmtK(p.loan)} — ${p.rate}% — kr ${fmt(Math.round(m.mMort))}/mnd</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0"><span class="badge bdg-teal">Primærbolig</span><button class="btn-del" onclick="delProp(${p.id})" style="color:#ef4444;font-size:12px">× slett</button></div></div><div class="prop-body"><div class="metrics"><div class="metric"><div class="metric-lbl">Nåverdi</div><div class="metric-val neutral">kr ${fmtK(p.value||p.purchase)}</div></div><div class="metric"><div class="metric-lbl">Egenkapital</div><div class="metric-val good">kr ${fmtK(Math.round(m.eq))}</div></div><div class="metric"><div class="metric-lbl">LTV</div><div class="metric-val ${m.ltv>80?'bad':m.ltv>60?'warn':'good'}">${fmtD(m.ltv)}%</div></div><div class="metric"><div class="metric-lbl">Mnd. kostnad</div><div class="metric-val bad">− kr ${fmt(Math.round(Math.abs(m.cfPost)))}</div></div></div></div></div>`;
+}
+const cfC=m.cfPost>=0?'good':'bad',yC=m.grossY>=5?'good':m.grossY>=3?'warn':'bad';
+const sb=p.status==='Utleid'?'bdg-green':p.status==='Ledig'?'bdg-red':'bdg-gray';
+return`<div class="prop-card"><div class="prop-hdr"><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800">${esc(p.name)}</div><div style="font-size:12px;color:#64748b">${esc(p.address||'')}${p.sqm?' — '+p.sqm+' kvm':''}</div>${p.loan?`<div style="font-size:11px;color:#64748b;margin-top:3px">${p.ltype==='serial'?'Serielån':'Annuitetslån'}: kr ${fmtK(p.loan)} — ${p.rate}% — kr ${fmt(Math.round(m.mMort))}/mnd</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0"><span class="badge ${sb}">${p.status}</span><button class="btn-del" onclick="delProp(${p.id})" style="color:#ef4444;font-size:12px">× slett</button></div></div><div class="prop-body"><div style="background:${m.cfPost>=0?'linear-gradient(135deg,#f0fdf4,#dcfce7)':'linear-gradient(135deg,#fef2f2,#fee2e2)'};border-radius:12px;padding:13px;margin-bottom:10px;border:1px solid ${m.cfPost>=0?'#16a34a':'#dc2626'}"><div style="font-size:10px;color:${m.cfPost>=0?'#16a34a':'#dc2626'};text-transform:uppercase;font-weight:700;letter-spacing:1px;margin-bottom:3px">⭐ Reell cashflow (inkl. skattefradrag)</div><div style="font-size:20px;font-weight:900;color:${m.cfPost>=0?'#16a34a':'#dc2626'}">kr ${fmt(Math.round(m.cfPost))}/mnd</div><div style="font-size:11px;color:#475569;margin-top:2px">= (leie − drift − terminbeløp) + rentefradrag</div></div><div class="metrics"><div class="metric"><div class="metric-lbl">Brutto yield</div><div class="metric-val ${yC}">${fmtD(m.grossY)}%</div><div class="metric-sub">${m.grossY>=5?'Over markedsnorm':'Under markedsnorm'}</div></div><div class="metric"><div class="metric-lbl">Total ROI etter skatt</div><div class="metric-val ${m.roi>=8?'good':m.roi>=4?'warn':'bad'}">${fmtD(m.roi)}%</div><div class="metric-sub">inkl. avdrag + prisvekst</div></div><div class="metric"><div class="metric-lbl">LTV</div><div class="metric-val ${m.ltv>80?'bad':m.ltv>60?'warn':'good'}">${fmtD(m.ltv)}%</div></div><div class="metric"><div class="metric-lbl">Egenkapital</div><div class="metric-val good">kr ${fmtK(Math.round(m.eq))}</div></div></div><button class="expand-btn" onclick="toggleDet(${p.id},this)">Vis detaljer og rediger</button><div class="prop-det" id="det-${p.id}"><div class="prop-section">Skatteberegning (korrigert)</div><div style="background:#dcfce7;border-radius:8px;padding:9px 12px;font-size:11px;color:#166534;margin-bottom:10px">Skattegrunnlag = leie (kr ${fmt(p.rent)}) − driftskostn. (kr ${fmt(p.expenses)}) − renter (kr ${fmt(Math.round(m.intMonth))}) = kr ${fmt(Math.round(m.taxableR))} × 22% = kr ${fmt(Math.round(m.rTax))}/mnd skatt.<br>Reell cashflow = (leie − drift − terminbeløp) + rentefradrag (kr ${fmt(Math.round(m.taxShield))}/mnd)</div><div class="prop-row"><span class="prop-row-lbl">Cashflow før skattefradrag</span><span class="prop-row-val">kr ${fmt(Math.round(m.cfPre))}/mnd</span></div><div class="prop-row"><span class="prop-row-lbl">+ Skattefradrag på renter (22%)</span><span class="prop-row-val good">+ kr ${fmt(Math.round(m.taxShield))}/mnd</span></div><div class="prop-row"><span class="prop-row-lbl">= Reell cashflow</span><span class="prop-row-val ${cfC}">kr ${fmt(Math.round(m.cfPost))}/mnd</span></div><div class="prop-section">Formuesbygging (ikke på bankkonto)</div><div class="prop-row"><span class="prop-row-lbl">Avdrag (gjeldsnedbet.)/år</span><span class="prop-row-val good">kr ${fmtK(Math.round(m.principalRepaidAnn))}</span></div><div class="prop-row"><span class="prop-row-lbl">Prisvekst (4%)/år</span><span class="prop-row-val good">kr ${fmtK(Math.round(m.appreciation))}</span></div><div class="prop-row"><span class="prop-row-lbl">Netto leie etter skatt/år</span><span class="prop-row-val ${m.netRentalProfitAnn>=0?'good':'bad'}">kr ${fmtK(Math.round(m.netRentalProfitAnn*(1-TR)))}</span></div><div class="prop-row" style="border-top:2px solid #16a34a;padding-top:10px"><span class="prop-row-lbl"><strong>Total ROI etter skatt</strong></span><span class="prop-row-val good" style="font-size:16px">${fmtD(m.roi)}%</span></div><div class="prop-row"><span class="prop-row-lbl">Skatt salgsgevinst (22%)</span><span class="prop-row-val warn">kr ${fmt(Math.round(m.gainTax))} ved salg</span></div><div class="prop-section">Rediger</div><div class="fi-2col"><div class="fi-group"><label class="fi-label">Nåverdi (kr)</label><input class="fi fnum" type="text" inputmode="decimal" value="${fmt(p.value)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updP(${p.id},'value',this.value)" style="margin-bottom:0"/></div><div class="fi-group"><label class="fi-label">Månedlig leie (kr)</label><input class="fi fnum" type="text" inputmode="decimal" value="${fmt(p.rent)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updP(${p.id},'rent',this.value)" style="margin-bottom:0"/></div><div class="fi-group"><label class="fi-label">Driftskostn./mnd (kr)</label><input class="fi fnum" type="text" inputmode="decimal" value="${fmt(p.expenses)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updP(${p.id},'expenses',this.value)" style="margin-bottom:0"/></div><div class="fi-group"><label class="fi-label">Rente (% p.a.)</label><input class="fi fdec" type="text" inputmode="decimal" value="${p.rate}" onfocus="this.value=parseN(this.value)||''" onblur="const r=parseN(this.value);this.value=r?String(parseFloat(r.toFixed(4))):'';updP(${p.id},'rate',this.value)" style="margin-bottom:0"/></div><div class="fi-group"><label class="fi-label">Restlån (kr)</label><input class="fi fnum" type="text" inputmode="decimal" value="${fmt(p.loan)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updP(${p.id},'loan',this.value)" style="margin-bottom:0"/></div><div class="fi-group"><label class="fi-label">Lånetype</label><select class="fi" onchange="updP(${p.id},'ltype',this.value,true)" style="margin-bottom:0"><option value="annuity" ${(p.ltype||'annuity')==='annuity'?'selected':''}>Annuitetslån</option><option value="serial" ${p.ltype==='serial'?'selected':''}>Serielån</option></select></div><div class="fi-group"><label class="fi-label">Status</label><select class="fi" onchange="updP(${p.id},'status',this.value,true)" style="margin-bottom:0"><option ${p.status==='Utleid'?'selected':''}>Utleid</option><option ${p.status==='Ledig'?'selected':''}>Ledig</option></select></div></div></div></div></div>`;
+}).join('');
+initFmt();
+}
+function toggleDet(id,btn){const el=document.getElementById('det-'+id);el.classList.toggle('open');btn.textContent=el.classList.contains('open')?'Skjul detaljer':'Vis detaljer og rediger';}
+
+// ── ANALYZER — Updated with corrected formulas ──
+function calcA(){
+const price=gv('ca-price'),rent=gv('ca-rent'),exp=gv('ca-exp'),eq=gv('ca-eq'),rate=gv('ca-rate')||5.5,growth=gv('ca-growth')||4,years=gv('ca-years')||25,sqm=gv('ca-sqm');
+const hor=parseInt(document.getElementById('ca-hor').value)||5,lt=document.getElementById('ca-lt').value;
+if(!price||!rent){document.getElementById('ar').innerHTML='';return;}
+const loanAmt=price-eq,loan=calcLoan(loanAmt,rate,years,lt),mon=loan.avg;
+const intMonth=loanAmt*rate/100/12;
+const principalMonth=mon-intMonth;
+// FIX: Tax = 22% of (rent - expenses - interest)
+const taxableR=Math.max(0,rent-exp-intMonth);
+const rTax=taxableR*TR;
+// FIX: Real cash flow = (rent - exp - mortgage) + interest tax shield
+const cfPre=rent-exp-mon;
+const taxShield=intMonth*TR;
+const cfPost=cfPre+taxShield;
+const grossY=(rent*12/price)*100;
+// FIX: ROI includes principal + appreciation
+const netRentalProfitAnn=(rent-exp-intMonth)*12;
+const principalRepaidAnn=principalMonth*12;
+const appreciationAnn=price*growth/100;
+const roi=eq?((Math.max(0,netRentalProfitAnn)*(1-TR)+principalRepaidAnn+appreciationAnn)/eq*100):0;
+const be=cfPost>0?(eq/(cfPost*12)).toFixed(1):'∞';
+let projRows='',bal=loanAmt;
+for(let yr=1;yr<=hor;yr++){
+const v=price*Math.pow(1+growth/100,yr);
+const ppd=lt==='serial'?loanAmt/years:Math.max(0,mon*12-bal*rate/100);
+bal=Math.max(0,bal-ppd);
+const totalReturn=eq?((v-bal-eq+cfPost*12*yr)/eq*100):0;
+projRows+=`<div class="prop-row"><span class="prop-row-lbl">År ${yr}</span><span class="prop-row-val">kr ${fmtK(Math.round(v))} — avk. ${fmtD(totalReturn)}%</span></div>`;
+}
+const score=(grossY>=4?1:0)+(cfPost>=0?1:0)+(roi>=5?1:0)+(grossY>=5?1:0);
+const[vCls,vTxt,vSub]=score>=3?['buy','KJØP','Tallene støtter investering']:score===2?['maybe','VURDER','Noen nøkkeltall svake']:['dont','IKKE KJØP','Tallene taler mot kjøp'];
+document.getElementById('ar').innerHTML=`<div class="analyzer-result"><div class="verdict ${vCls}"><div class="verdict-text">${vTxt}</div><div class="verdict-sub">${vSub}</div></div><div style="background:${cfPost>=0?'#f0fdf4':'#fef2f2'};border-radius:12px;padding:13px;margin-bottom:10px;border:1px solid ${cfPost>=0?'#16a34a':'#dc2626'}"><div style="font-size:10px;color:${cfPost>=0?'#16a34a':'#dc2626'};text-transform:uppercase;font-weight:700;letter-spacing:1px;margin-bottom:3px">⭐ Reell cashflow (inkl. skattefradrag)</div><div style="font-size:20px;font-weight:900;color:${cfPost>=0?'#16a34a':'#dc2626'}">kr ${fmt(Math.round(cfPost))}/mnd</div><div style="font-size:11px;color:#475569;margin-top:2px">= (leie − drift − terminbeløp) + rentefradrag kr ${fmt(Math.round(taxShield))}/mnd</div></div><div class="metrics"><div class="metric"><div class="metric-lbl">Brutto yield</div><div class="metric-val ${grossY>=5?'good':grossY>=4?'warn':'bad'}">${fmtD(grossY)}%</div></div><div class="metric"><div class="metric-lbl">Total ROI etter skatt</div><div class="metric-val ${roi>=8?'good':roi>=4?'warn':'bad'}">${fmtD(roi)}%</div><div class="metric-sub">inkl. avdrag + prisvekst</div></div><div class="metric"><div class="metric-lbl">Terminbeløp/mnd</div><div class="metric-val neutral">kr ${fmt(Math.round(mon))}</div></div><div class="metric"><div class="metric-lbl">Skattefradrag/mnd</div><div class="metric-val good">kr ${fmt(Math.round(taxShield))}</div></div>${sqm?`<div class="metric"><div class="metric-lbl">Pris/kvm</div><div class="metric-val neutral">kr ${fmt(Math.round(price/sqm))}</div></div>`:''}<div class="metric"><div class="metric-lbl">Break-even EK</div><div class="metric-val neutral">${be} år</div></div></div><div style="background:#eff6ff;border-radius:8px;padding:10px 12px;font-size:11px;color:#1e40af;margin:10px 0">📊 <strong>Formuesbygging/år:</strong> Avdrag kr ${fmtK(Math.round(principalRepaidAnn))} + Prisvekst kr ${fmtK(Math.round(appreciationAnn))} = kr ${fmtK(Math.round(principalRepaidAnn+appreciationAnn))}/år som øker nettoformuen (synes ikke på bankkontoen)</div><div style="font-size:11px;color:#64748b;font-weight:700;margin:12px 0 6px">${hor}-års prognose (${growth}%/år)</div>${projRows}</div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// ██ FIX #4: SIMULATION — Bank vs Net Worth separated
+// ══════════════════════════════════════════════════════════════
+function runSim(){
+const t=tots();
+const start=gv('sim-start')||t.nw||0;
+const bankMon=gv('sim-bank')||0,stkMon=gv('sim-stk')||0,cryMon=gv('sim-cry')||0;
+const pg=gv('sim-pg')||4,sg=gv('sim-sg')||7,cg=gv('sim-cg')||10,bg=gv('sim-bg')||3;
+const yrs=Math.min(30,gv('sim-yrs')||10),tgt=gv('sim-tgt')||0;
+const pFreq=parseInt(document.getElementById('sim-pfreq').value)||0;
+const pVal=gv('sim-pval')||0,pEk=gv('sim-pek')||0,pRent=gv('sim-prent')||0;
+const pExp=gv('sim-pexp')||0;
+let pv=t.pv,pd=t.pd,stk=t.stk,cry=t.cry,bnk=t.bnk,pl=t.pl;
+// Track new properties separately for correct rent allocation
+let newProps=[];// {value, loan, rate, rent, expenses}
+let hit=null,labels=[],nwData=[],bankData=[],rows=[];
+
+for(let yr=1;yr<=yrs;yr++){
+// New property purchase
+if(pFreq>0&&pVal>0&&yr%pFreq===0){
+const newLoan=pVal-pEk;
+newProps.push({value:pVal,loan:newLoan,rate:5.5,rent:pRent,expenses:pExp});
+bnk=Math.max(0,bnk-pEk);
+}
+// Appreciate all property values
+pv*=(1+pg/100);
+newProps.forEach(np=>{np.value*=(1+pg/100);});
+// Existing portfolio debt paydown (4% of remaining per year)
+pd=Math.max(0,pd*(1-0.04));
+pl=Math.max(0,pl*0.85);
+
+// ── FIX #4: Rent flows through NET CASH FLOW, not direct to bank ──
+// For each new property: Net CF = (rent - expenses - mortgage) + interest tax shield
+let newPropNetCF=0;
+let newPropTotalValue=0;
+let newPropTotalDebt=0;
+newProps.forEach(np=>{
+const mMort=calcLoan(np.loan,np.rate,25,'annuity').avg;
+const intM=np.loan*np.rate/100/12;
+const netCF=(np.rent-np.expenses-mMort)+(intM*TR);
+newPropNetCF+=netCF*12;
+// Principal paydown
+const principalPaid=Math.max(0,mMort*12-np.loan*np.rate/100);
+np.loan=Math.max(0,np.loan-principalPaid);
+newPropTotalValue+=np.value;
+newPropTotalDebt+=np.loan;
+});
+
+// Existing rental net CF (already computed in tots)
+const existingRentalCF=t.rentalCf*12;
+
+// Bank: only grows by net cash flow + savings + bank interest
+// NOT by gross rent
+stk=stk*(1+sg*(1-TS)/100)+stkMon*12;
+cry=cry*(1+cg*(1-TS)/100)+cryMon*12;
+bnk=bnk*(1+bg/100)+bankMon*12+newPropNetCF+existingRentalCF;
+
+// Net worth = all assets - all debts
+const totalPropValue=pv+newPropTotalValue;
+const totalDebt=pd+pl+newPropTotalDebt;
+const net=totalPropValue+stk+cry+bnk-totalDebt;
+
+if(tgt&&net>=tgt&&!hit)hit=yr;
+labels.push('År '+yr);
+nwData.push(Math.round(net));
+bankData.push(Math.round(bnk));
+
+const isH=tgt&&net>=tgt&&hit===yr;
+const isP=pFreq>0&&yr%pFreq===0&&pVal>0;
+rows.push(`<div style="display:flex;justify-content:space-between;padding:10px 12px;background:${isH?'#dcfce7':'#fff'};border-radius:10px;margin-bottom:6px;border:1px solid ${isH?'#16a34a':'#f1f5f9'}"><div style="font-size:13px;font-weight:700;color:#64748b">År ${yr}${isP?' 🏘️ +eiendom':''}${isH?' 🎯 MÅL NÅDD':''}</div><div style="text-align:right"><div style="font-size:15px;font-weight:900;color:#16a34a">kr ${fmtK(Math.round(net))}</div><div style="font-size:10px;color:#94a3b8">EK ${fmtK(Math.round(totalPropValue-totalDebt))} | Inv ${fmtK(Math.round(stk+cry))} | Bank ${fmtK(Math.round(bnk))}</div></div></div>`);
+}
+const fin=nwData[nwData.length-1],grw=start?(fin-start)/start*100:0;
+const finBank=bankData[bankData.length-1];
+const totMon=bankMon+stkMon+cryMon;
+const freqTxt=pFreq===0?'ingen nye kjøp':pFreq===1?'hvert år':'hvert '+pFreq+'. år';
+document.getElementById('sim-result').innerHTML=`<div class="action purple" style="margin-bottom:12px"><div class="action-headline">🤖 AI-analyse: ${yrs}-års prognose</div><div class="action-body">Estimert <strong>netto formue: kr ${fmtK(fin)}</strong> — vekst ${fmtD(grw)}%.<br><strong>Bankkonto: kr ${fmtK(finBank)}</strong> (øker kun via netto cashflow).<br>Forskjellen skyldes avdrag + prisvekst som bygger formue uten å synes på konto.${pFreq>0&&newProps.length>0?` ${newProps.length} planlagte eiendomskjøp (${freqTxt}).`:''} ${tgt&&hit?` Når kr ${fmtK(tgt)} i <strong>år ${hit}</strong>.`:tgt?` Når ikke kr ${fmtK(tgt)} på ${yrs} år — øk sparing eller forleng horisonten.`:''}</div></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:12px"><div style="height:220px"><canvas id="simC"></canvas></div></div>${rows.join('')}`;
+setTimeout(()=>{const ctx=document.getElementById('simC');if(!ctx)return;if(C.sim)C.sim.destroy();C.sim=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:'Netto formue',data:nwData,borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.1)',fill:true,tension:.4,pointRadius:2,borderWidth:2},{label:'Bankkonto',data:bankData,borderColor:'#0891b2',backgroundColor:'rgba(8,145,178,.05)',fill:false,tension:.4,pointRadius:2,borderWidth:2,borderDash:[4,2]},...(tgt?[{label:'Mål',data:Array(yrs).fill(tgt),borderColor:'#d97706',borderDash:[6,3],borderWidth:2,pointRadius:0,fill:false}]:[])]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10}}},scales:{y:{ticks:{callback:v=>'kr '+fmtK(v)},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});},100);
+}
+
+// ── SCENARIOS ──
+function runSc(){
+const yrs=gv('sc-yrs')||10,cap=gv('sc-cap')||10000,pg=gv('sc-pg')||4,sg=gv('sc-sg')||7;
+const t=tots(),base=t.nw||0;
+const sc=[
+{name:'📈 Aksjer/fond',desc:'Alt i indeksfond ('+sg+'%/år, 37.8% skatt)',
+calc:()=>{let inv=0;for(let y=1;y<=yrs;y++)inv=(inv+cap*12)*(1+sg*(1-TS)/100);return base+inv;},
+tip:`Enklest, likvid. 37.8% gevinstskatt. Historisk 7–9%/år.`},
+{name:'🏘️ Ny utleieeiendom',desc:'EK i eiendom ('+pg+'%/år vekst)',
+calc:()=>{const eqS=cap*12*3,pp=eqS/0.15,ln=pp*0.85,intM=ln*0.055/12,mMort=calcLoan(ln,5.5,25,'annuity').avg,princM=mMort-intM,rent=pp*0.05/12,exp=rent*0.2,netCF=(rent-exp-mMort)+(intM*TR);let bank=0,propEq=eqS;for(let y=1;y<=Math.max(0,yrs-3);y++){bank+=netCF*12;propEq+=princM*12+pp*pg/100;}return base+bank+propEq;},
+tip:`Gearing og prisvekst kraftfullt. 22% skatt på leie og gevinst. Cashflow kan være nær 0.`},
+{name:'⚖️ Hybridstrategi',desc:'50% gjeldsnedbet., 50% fond',
+calc:()=>{let debt=t.td,inv=0;for(let y=1;y<=yrs;y++){debt=Math.max(0,debt-cap*6);inv=(inv+cap*6)*(1+sg*(1-TS)/100);}return base+inv+(t.td-debt)*0.4;},
+tip:`Balansert risiko. Rentebesparelse er garantert avkastning.`}
+];
+const res=sc.map(s=>({...s,result:s.calc()}));
+const best=Math.max(...res.map(r=>r.result));
+document.getElementById('sc-result').innerHTML=`<div style="height:220px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:12px"><canvas id="scC"></canvas></div>`+
+res.map(s=>{const gain=s.result-base,isW=s.result===best;
+return`<div class="sc-card ${isW?'best':''}"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div><div style="font-size:13px;font-weight:700">${s.name}${isW?' — ANBEFALT':''}</div><div style="font-size:11px;color:#64748b;margin-top:2px">${s.desc}</div></div><div style="text-align:right;flex-shrink:0;margin-left:10px"><div style="font-size:16px;font-weight:900;color:${isW?'#16a34a':'#0f172a'}">kr ${fmtK(Math.round(s.result))}</div><div style="font-size:11px;color:#16a34a">+kr ${fmtK(Math.round(gain))}</div></div></div><div style="font-size:11px;color:#64748b;padding-top:8px;border-top:1px solid #f1f5f9">${s.tip}</div></div>`;}).join('')+
+`<span class="action-step" style="display:block;margin-top:2px">${res[0].result===best?'Aksjer/fond vinner — kombiner med eksisterende eiendomsportefølje.':res[1].result===best?'Eiendom vinner. Start EK-innsparing nå.':'Hybrid gir lavest risiko. Betal dyreste lån først.'}</span>`;
+setTimeout(()=>{const ctx=document.getElementById('scC');if(!ctx)return;if(C.sc)C.sc.destroy();C.sc=new Chart(ctx,{type:'bar',data:{labels:res.map(s=>s.name),datasets:[{data:res.map(r=>Math.round(r.result)),backgroundColor:res.map(r=>r.result===best?'#16a34a':'#94a3b8'),borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'kr '+fmtK(v)},grid:{color:'#f1f5f9'}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});},100);
+}
+
+function calcMC(){
+const amt=gv('mc-amt'),rate=gv('mc-rate'),yrs=gv('mc-yrs'),type=document.getElementById('mc-type').value;
+if(!amt||!rate||!yrs){document.getElementById('mc-result').innerHTML='';return;}
+const loan=calcLoan(amt,rate,yrs,type),tot=loan.avg*yrs*12;
+document.getElementById('mc-result').innerHTML=`<div class="analyzer-result"><div class="metrics"><div class="metric"><div class="metric-lbl">${type==='serial'?'Snitt/mnd':'Terminbeløp/mnd'}</div><div class="metric-val neutral">kr ${fmt(Math.round(loan.avg))}</div></div>${type==='serial'?`<div class="metric"><div class="metric-lbl">Første mnd</div><div class="metric-val bad">kr ${fmt(Math.round(loan.first))}</div></div><div class="metric"><div class="metric-lbl">Siste mnd</div><div class="metric-val good">kr ${fmt(Math.round(loan.last))}</div></div>`:''}<div class="metric"><div class="metric-lbl">Totale renter</div><div class="metric-val bad">kr ${fmtK(Math.round(loan.totalInt))}</div></div><div class="metric"><div class="metric-lbl">Total tilbakebetaling</div><div class="metric-val neutral">kr ${fmtK(Math.round(tot))}</div></div></div><div style="margin-top:11px"><div style="font-size:11px;color:#64748b;font-weight:700;margin-bottom:6px">Rentefølsomhet:</div>${[0.5,1,1.5,2].map(d=>{const nl=calcLoan(amt,rate+d,yrs,type);return`<div class="prop-row"><span class="prop-row-lbl">+${d}% → ${fmtD(rate+d)}%</span><span class="prop-row-val bad">+kr ${fmt(Math.round(nl.avg-loan.avg))}/mnd</span></div>`;}).join('')}</div></div>`;
+}
+
+function calcMkt(){
+const rs=gv('mkt-rsqm'),ps=gv('mkt-psqm'),vac=gv('mkt-vac');
+if(!rs||!ps){document.getElementById('mkt-result').innerHTML='';return;}
+const gy=(rs*12/ps)*100,eff=gy*(1-vac/100);
+document.getElementById('mkt-result').innerHTML=`<div class="analyzer-result"><div class="metrics"><div class="metric"><div class="metric-lbl">Brutto yield</div><div class="metric-val ${gy>=5?'good':gy>=4?'warn':'bad'}">${fmtD(gy)}%</div></div><div class="metric"><div class="metric-lbl">Etter 22% skatt</div><div class="metric-val neutral">${fmtD(gy*(1-TR))}%</div></div><div class="metric"><div class="metric-lbl">Eff. yield m/ledighet</div><div class="metric-val neutral">${fmtD(eff)}%</div></div><div class="metric"><div class="metric-lbl">Tilbakebetaling</div><div class="metric-val neutral">${fmtD(ps/(rs*12))} år</div></div></div></div>`;
+}
+function saveMkt(){const area=document.getElementById('mkt-area').value||'Ukjent',rs=gv('mkt-rsqm'),ps=gv('mkt-psqm');if(!rs||!ps)return;D.markets.push({id:Date.now(),area,rs,ps,vac:gv('mkt-vac')});save();renderMkt();}
+function delMkt(id){D.markets=D.markets.filter(m=>m.id!==id);save();renderMkt();}
+function renderMkt(){const el=document.getElementById('mkt-list');if(!D.markets.length){el.innerHTML='<div class="empty">Ingen lagret</div>';return;}el.innerHTML=D.markets.map(m=>{const gy=(m.rs*12/m.ps)*100;return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f8fafc"><div><div style="font-weight:700">${esc(m.area)}</div><div style="font-size:11px;color:#94a3b8">kr ${fmt(m.rs)}/kvm leie | kr ${fmt(m.ps)}/kvm kjøp</div></div><div style="display:flex;align-items:center;gap:8px"><span class="badge ${gy>=5?'bdg-green':gy>=4?'bdg-yellow':'bdg-red'}">${fmtD(gy)}%</span><button class="btn-del" onclick="delMkt(${m.id})" style="color:#ef4444">×</button></div></div>`;}).join('');}
+
+// ── BUDGET ──
+function showInlineAdd(id){document.querySelectorAll('.inline-add').forEach(e=>e.classList.remove('open'));document.getElementById(id).classList.add('open');setTimeout(initFmt,50);}
+function hideInlineAdd(id){document.getElementById(id).classList.remove('open');}
+function toggleCustomCat(){document.getElementById('custom-cat-wrap').style.display=document.getElementById('ae-cat').value==='custom'?'block':'none';}
+function addBudgetItem(type){
+if(type==='income'){const name=document.getElementById('ai-name').value.trim()||'Inntekt',amt=gv('ai-amt');if(!amt)return;D.incomes.push({id:Date.now(),name,amount:amt});document.getElementById('ai-name').value='';document.getElementById('ai-amt').value='';hideInlineAdd('add-income');}
+else if(type==='savings'){const name=document.getElementById('as-name').value.trim()||'Sparing',stype=document.getElementById('as-type').value,amt=gv('as-amt'),ret=gv('as-ret');if(!amt)return;D.budgetSavings.push({id:Date.now(),name,type:stype,amount:amt,return:ret});document.getElementById('as-name').value='';document.getElementById('as-amt').value='';document.getElementById('as-ret').value='';hideInlineAdd('add-savings');}
+else if(type==='expense'){let cat=document.getElementById('ae-cat').value;if(cat==='custom'){cat=document.getElementById('ae-custom').value||'Annet';document.getElementById('ae-custom').value='';}const amt=gv('ae-amt');if(!amt)return;const ex=D.expenses.find(e=>e.name===cat);if(ex)ex.amount+=amt;else D.expenses.push({id:Date.now(),name:cat,amount:amt});document.getElementById('ae-amt').value='';hideInlineAdd('add-expense');}
+save();renderBudget();updateAll();
+}
+function delBI(type,id){if(type==='income')D.incomes=D.incomes.filter(i=>i.id!==id);else if(type==='savings')D.budgetSavings=D.budgetSavings.filter(i=>i.id!==id);else D.expenses=D.expenses.filter(e=>e.id!==id);save();renderBudget();updateAll();}
+function updBI(type,id,val){const arr=type==='income'?D.incomes:type==='savings'?D.budgetSavings:D.expenses;const it=arr.find(i=>i.id===id);if(it){it.amount=parseN(val)||0;save();renderBudget();updateAll();}}
+const SAV_LBL={bank:'🏦 Bank',stocks:'📈 Aksjer/fond',crypto:'₿ Krypto',other:'💼 Annet'};
+function renderBudgetList(arr,listId,totId,type){
+const el=document.getElementById(listId),total=arr.reduce((s,i)=>s+(+i.amount||0),0);
+if(!arr.length)el.innerHTML=`<div class="empty" style="padding:8px">Ingen registrert ennå</div>`;
+else el.innerHTML=arr.map(item=>`<div class="brow"><div class="brow-left"><div class="bdot" style="background:${type==='income'?'#16a34a':type==='savings'?'#2563eb':'#dc2626'}"></div><div><div style="font-size:13px;font-weight:600">${esc(item.name)}</div>${type==='savings'&&item.type?`<div style="font-size:10px;color:#94a3b8">${SAV_LBL[item.type]||item.type}${item.return?' — '+item.return+'% avk.':''}</div>`:''}</div></div><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:700">kr <input type="text" inputmode="decimal" class="fi-inline fnum" value="${fmt(item.amount)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updBI('${type}',${item.id},this.value)" style="width:85px;text-align:right;font-weight:700;font-size:14px"/></span><button class="btn-del" onclick="delBI('${type}',${item.id})" style="color:#ef4444">×</button></div></div>`).join('');
+document.getElementById(totId).textContent='kr '+fmt(total);
+}
+function renderBudget(){
+renderBudgetList(D.incomes,'bl-income','bt-inc','income');
+renderBudgetList(D.budgetSavings,'bl-savings','bt-sav','savings');
+renderBudgetList(D.expenses,'bl-expenses','bt-exp','expense');
+const t=tots(),rem=t.rem,rc=rem>=0?'#16a34a':'#dc2626';
+const sumEl=document.getElementById('b-summary');
+if(!t.ti){sumEl.innerHTML='<div class="empty" style="padding:8px">Legg inn inntekter</div>';return;}
+const topExp=D.expenses.slice().sort((a,b)=>b.amount-a.amount)[0];
+sumEl.innerHTML=`<div class="prop-row"><span class="prop-row-lbl">Total inntekt</span><span class="prop-row-val good">kr ${fmt(t.ti)}</span></div><div class="prop-row"><span class="prop-row-lbl">− Månedlig sparing</span><span class="prop-row-val neutral">− kr ${fmt(t.tbs)}</span></div><div class="prop-row"><span class="prop-row-lbl">− Totale utgifter</span><span class="prop-row-val bad">− kr ${fmt(t.texp)}</span></div><div style="display:flex;justify-content:space-between;padding:12px 0;border-top:2px solid #0f172a;margin-top:5px"><span style="font-weight:800">Disponibelt</span><span style="font-weight:900;font-size:18px;color:${rc}">kr ${fmt(rem)}</span></div><div class="action ${t.sr>=20?'good':t.sr>=10?'warn':'bad'}" style="margin-top:10px"><div class="action-headline">💰 Sparegrad: ${fmtD(Math.max(0,t.sr))}%${t.sr>=20?' — Utmerket!':t.sr>=10?' — OK':'— For lavt'}</div><div class="action-body">${t.sr>=20?`Du sparer kr ${fmt(t.tbs)}/mnd — topp 20% av norske sparere.`:t.sr>=10?`Rett vei. Mangler kr ${fmt(Math.round(t.ti*0.2-t.tbs))}/mnd for å nå 20%-målet.`:`Kritisk. Kun nødvendige utgifter bør prioriteres.`}</div>${topExp?`<span class="action-step">Største utgift: ${topExp.name} (kr ${fmt(topExp.amount)}/mnd) — 10% kutt = kr ${fmt(Math.round(topExp.amount*0.1))}/mnd frigjort</span>`:''}</div>`;
+}
+
+// ── GOALS ──
+function onGT(){const type=document.getElementById('gf-type').value,t=tots();let cur=0;switch(type){case'freedom':cur=t.nw;break;case'property':cur=t.totalAvailable+t.bnk;break;case'debt':cur=0;sfmt('gf-tgt',t.td);break;case'investment':cur=t.stk+t.cry;break;case'savings':cur=t.bnk;break;case'vacation':cur=t.bnk;break;default:cur=t.nw;}sfmt('gf-cur',cur);}
+function saveGoal(){D.goals.push({id:Date.now(),name:document.getElementById('gf-name').value||'Mål',type:document.getElementById('gf-type').value,target:gv('gf-tgt'),current:gv('gf-cur'),monthly:gv('gf-mon'),date:document.getElementById('gf-date').value,notes:document.getElementById('gf-notes').value});save();renderGoals();toggleForm('goal-form');['gf-name','gf-tgt','gf-cur','gf-mon','gf-date','gf-notes'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});}
+function delGoal(id){D.goals=D.goals.filter(g=>g.id!==id);save();renderGoals();}
+function updG(id,k,v){const g=D.goals.find(g=>g.id===id);if(g){g[k]=parseN(v)||0;save();renderGoals();}}
+function updGoalField(id,k,v){const g=D.goals.find(g=>g.id===id);if(g){g[k]=parseN(v)||0;save();}}
+
+function renderFreedomGoal(g){
+const t=tots(),target=g.target||0,mon=g.monthly||0;
+const pg=g.pg||4,sg=g.sg||7,cg=g.cg||10,bg=g.bg||3;
+const stkMon=g.stkMon||0,cryMon=g.cryMon||0,bnkMon=g.bnkMon||Math.max(0,mon-stkMon-cryMon);
+const maxYrs=30;
+let propV=t.pv,propD=t.pd,stkV=t.stk,cryV=t.cry,bnkV=t.bnk;
+let hit=null;
+const labels=['Nå'],propData=[Math.round(propV-propD)],stkData=[Math.round(stkV)],cryData=[Math.round(cryV)],bnkData=[Math.round(bnkV)],totData=[Math.round(propV-propD+stkV+cryV+bnkV)];
+for(let yr=1;yr<=maxYrs;yr++){
+propV*=(1+pg/100);propD=Math.max(0,propD*0.96);
+stkV=stkV*(1+sg*(1-TS)/100)+stkMon*12;
+cryV=cryV*(1+cg*(1-TS)/100)+cryMon*12;
+// Bank only grows by net cash flow + savings
+bnkV=bnkV*(1+bg/100)+bnkMon*12+t.rentalCf*12;
+const nw=propV-propD+stkV+cryV+bnkV;
+if(target&&nw>=target&&!hit)hit=yr;
+labels.push('År '+yr);propData.push(Math.round(propV-propD));stkData.push(Math.round(stkV));cryData.push(Math.round(cryV));bnkData.push(Math.round(bnkV));totData.push(Math.round(nw));
+if(hit&&yr>hit+3)break;
+}
+const pct=target?Math.min(100,Math.round(t.nw/target*100)):0;
+const safeW4=target*0.04/12;
+const passiveRentalNet=t.rentalCf;
+const passiveStkNet=(t.stk+t.cry)*sg/100*(1-TS)/12;
+const passiveBnkNet=t.bnk*bg/100/12;
+const passiveTotal=passiveRentalNet+passiveStkNet+passiveBnkNet;
+const gap=Math.max(0,safeW4-passiveTotal);
+return`<div class="freedom-card" id="fc-${g.id}"><div class="freedom-header"><div style="font-size:11px;opacity:.7;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">🏝️ Finansielt fri</div><div style="font-size:24px;font-weight:900;line-height:1">${esc(g.name)}</div><div style="font-size:12px;opacity:.75;margin-top:4px">Mål: kr ${fmtK(target)} — ${hit?'Estimert år '+hit:'Ikke nådd på '+maxYrs+' år'}</div><div style="margin-top:14px"><div style="display:flex;justify-content:space-between;font-size:11px;opacity:.7;margin-bottom:5px"><span>Fremgang</span><span>${pct}%</span></div><div style="height:8px;background:rgba(255,255,255,.25);border-radius:10px;overflow:hidden"><div style="height:100%;background:rgba(255,255,255,.8);border-radius:10px;width:${pct}%"></div></div></div></div><div class="freedom-body"><div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px;margin-bottom:14px"><div style="font-size:11px;color:#16a34a;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Nåværende passiv inntekt (netto)</div><div class="metrics" style="margin:0"><div class="metric"><div class="metric-lbl">Utleie (reell CF)</div><div class="metric-val good">kr ${fmt(Math.round(passiveRentalNet))}/mnd</div></div><div class="metric"><div class="metric-lbl">Aksjer/krypto (etter 37.8%)</div><div class="metric-val neutral">kr ${fmt(Math.round(passiveStkNet))}/mnd</div></div><div class="metric"><div class="metric-lbl">Bank/renter</div><div class="metric-val" style="color:#0891b2">kr ${fmt(Math.round(passiveBnkNet))}/mnd</div></div><div class="metric" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-color:#16a34a"><div class="metric-lbl">Total passiv</div><div class="metric-val good">kr ${fmt(Math.round(passiveTotal))}/mnd</div></div></div><div style="margin-top:10px;padding:10px;background:${gap<=0?'#dcfce7':'#fff7ed'};border-radius:8px;font-size:12px">${gap<=0?`<strong style="color:#16a34a">✅ Du overskrider 4%-regelen! Fri nå.</strong>`:`4%-regel ved mål kr ${fmtK(target)}: kr ${fmt(Math.round(safeW4))}/mnd nødvendig. <strong>Mangler kr ${fmt(Math.round(gap))}/mnd.</strong>`}</div></div><div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Aktivaklasser — nåverdi og vekst</div><div class="ac-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><div style="font-size:13px;font-weight:700;color:#16a34a">🏘️ Eiendom EK</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:900;color:#16a34a">kr ${fmtK(Math.round(propData[0]))}</div></div></div><div style="display:flex;gap:8px;align-items:center"><span style="font-size:11px;color:#64748b;flex-shrink:0">Vekst %/år:</span><input type="text" inputmode="decimal" class="fi fdec" value="${g.pg||4}" onfocus="this.value=parseN(this.value)||''" onblur="const r=parseN(this.value);this.value=r?String(r):'';updGoalField(${g.id},'pg',this.value);renderGoals();" style="width:60px;margin:0;padding:6px 8px;font-size:13px"/></div></div><div class="ac-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><div style="font-size:13px;font-weight:700;color:#2563eb">📈 Aksjer og fond</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:900;color:#2563eb">kr ${fmtK(t.stk)}</div></div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;color:#64748b;flex-shrink:0">Vekst %/år:</span><input type="text" inputmode="decimal" class="fi fdec" value="${g.sg||7}" onfocus="this.value=parseN(this.value)||''" onblur="const r=parseN(this.value);this.value=r?String(r):'';updGoalField(${g.id},'sg',this.value);renderGoals();" style="width:60px;margin:0;padding:6px 8px;font-size:13px"/><span style="font-size:11px;color:#64748b;flex-shrink:0">Sparing/mnd:</span><input type="text" inputmode="decimal" class="fi fnum" value="${fmt(g.stkMon||0)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updGoalField(${g.id},'stkMon',this.value);renderGoals();" style="width:90px;margin:0;padding:6px 8px;font-size:13px"/></div></div><div class="ac-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><div style="font-size:13px;font-weight:700;color:#9333ea">₿ Kryptovaluta</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:900;color:#9333ea">kr ${fmtK(t.cry)}</div></div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;color:#64748b;flex-shrink:0">Vekst %/år:</span><input type="text" inputmode="decimal" class="fi fdec" value="${g.cg||10}" onfocus="this.value=parseN(this.value)||''" onblur="const r=parseN(this.value);this.value=r?String(r):'';updGoalField(${g.id},'cg',this.value);renderGoals();" style="width:60px;margin:0;padding:6px 8px;font-size:13px"/><span style="font-size:11px;color:#64748b;flex-shrink:0">Sparing/mnd:</span><input type="text" inputmode="decimal" class="fi fnum" value="${fmt(g.cryMon||0)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updGoalField(${g.id},'cryMon',this.value);renderGoals();" style="width:90px;margin:0;padding:6px 8px;font-size:13px"/></div></div><div class="ac-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><div style="font-size:13px;font-weight:700;color:#0891b2">🏦 Bank og sparing</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:900;color:#0891b2">kr ${fmtK(t.bnk)}</div></div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;color:#64748b;flex-shrink:0">Vekst %/år:</span><input type="text" inputmode="decimal" class="fi fdec" value="${g.bg||3}" onfocus="this.value=parseN(this.value)||''" onblur="const r=parseN(this.value);this.value=r?String(r):'';updGoalField(${g.id},'bg',this.value);renderGoals();" style="width:60px;margin:0;padding:6px 8px;font-size:13px"/><span style="font-size:11px;color:#64748b;flex-shrink:0">Sparing/mnd:</span><input type="text" inputmode="decimal" class="fi fnum" value="${fmt(g.bnkMon||0)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updGoalField(${g.id},'bnkMon',this.value);renderGoals();" style="width:90px;margin:0;padding:6px 8px;font-size:13px"/></div></div><div style="height:220px;margin:14px 0"><canvas id="freeC-${g.id}"></canvas></div><div class="action info" style="margin-bottom:12px"><div class="action-headline">🤖 AI-plan: veien til finansiell frihet</div><div class="action-body"><div style="margin-top:3px">• Netto formue nå: kr ${fmtK(t.nw)}. Mål: kr ${fmtK(target)}. Gjenstår: kr ${fmtK(Math.max(0,target-t.nw))}.</div><div style="margin-top:3px">• Passiv inntekt (NETTO inkl. skattefradrag): kr ${fmt(Math.round(passiveTotal))}/mnd. ${gap>0?`Trenger kr ${fmt(Math.round(gap))}/mnd mer.`:'Du er allerede finansielt fri!'}</div><div style="margin-top:3px">• ${hit?`Med disse forutsetningene når du målet på <strong>år ${hit}</strong>.`:`Øk månedlig sparing eller kjøp mer eiendom for å nå målet.`}</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div><label class="fi-label">Nåværende (kr)</label><input class="fi fnum" type="text" inputmode="decimal" value="${fmt(g.current)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updG(${g.id},'current',this.value)" style="margin-bottom:0"/></div><div><label class="fi-label">Mnd. total sparing (kr)</label><input class="fi fnum" type="text" inputmode="decimal" value="${fmt(g.monthly||0)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updG(${g.id},'monthly',this.value)" style="margin-bottom:0"/></div></div><button class="btn-del" onclick="delGoal(${g.id})" style="color:#ef4444;font-size:12px;margin-top:12px">× Slett mål</button></div></div>`;
+}
+
+function drawFreedomChart(g){
+const t=tots(),pg=g.pg||4,sg=g.sg||7,cg=g.cg||10,bg=g.bg||3;
+const stkMon=g.stkMon||0,cryMon=g.cryMon||0,bnkMon=g.bnkMon||0;
+let propV=t.pv,propD=t.pd,stkV=t.stk,cryV=t.cry,bnkV=t.bnk;
+const labels=['Nå'],pD=[propV-propD],sD=[stkV],cD=[cryV],bD=[bnkV],totD=[propV-propD+stkV+cryV+bnkV];
+const yrs=Math.min(20,g.target?30:15);
+for(let yr=1;yr<=yrs;yr++){
+propV*=(1+pg/100);propD=Math.max(0,propD*0.96);
+stkV=stkV*(1+sg*(1-TS)/100)+stkMon*12;
+cryV=cryV*(1+cg*(1-TS)/100)+cryMon*12;
+bnkV=bnkV*(1+bg/100)+bnkMon*12+t.rentalCf*12;
+labels.push('År '+yr);pD.push(Math.round(propV-propD));sD.push(Math.round(stkV));cD.push(Math.round(cryV));bD.push(Math.round(bnkV));totD.push(Math.round(propV-propD+stkV+cryV+bnkV));
+}
+const cid='freeC-'+g.id,ctx=document.getElementById(cid);if(!ctx)return;
+if(C[cid])C[cid].destroy();
+const ds=[
+{label:'Eiendom EK',data:pD,borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.08)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+{label:'Aksjer/fond',data:sD,borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.05)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+{label:'Krypto',data:cD,borderColor:'#9333ea',backgroundColor:'rgba(147,51,234,.05)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+{label:'Bank',data:bD,borderColor:'#0891b2',backgroundColor:'rgba(8,145,178,.05)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+{label:'Total',data:totD,borderColor:'#d97706',backgroundColor:'transparent',fill:false,tension:.4,pointRadius:3,borderWidth:3,borderDash:[5,3]}
+];
+if(g.target)ds.push({label:'Mål',data:Array(labels.length).fill(g.target),borderColor:'#dc2626',borderDash:[8,4],borderWidth:2,pointRadius:0,fill:false});
+C[cid]=new Chart(ctx,{type:'line',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:8,font:{size:10}}}},scales:{y:{ticks:{callback:v=>'kr '+fmtK(v)},grid:{color:'#f1f5f9'}},x:{grid:{display:false},ticks:{maxTicksLimit:8}}}}});
+}
+
+function goalAI(g,t){
+const rem=Math.max(0,g.target-g.current),mon=g.monthly||0,tips=[];
+if(g.type==='property'){if(t.totalAvailable/0.15>1000000)tips.push(`Med tilgjengelig EK kan du kjøpe for opp til kr ${fmtK(Math.round(t.totalAvailable/0.15))}.`);if(mon>0&&rem>0){const mths=Math.ceil(rem/mon);tips.push(`Mangler kr ${fmtK(rem)}. Med kr ${fmt(mon)}/mnd: ${Math.ceil(mths/12)} år og ${mths%12} mnd.`);}}
+else if(mon>0&&rem>0){const mths=Math.ceil(rem/mon);tips.push(`Med kr ${fmt(mon)}/mnd: nådd om ${Math.ceil(mths/12)} år og ${mths%12} mnd.`);tips.push(`Øker du med kr 2 000/mnd: ${Math.ceil((mths-Math.ceil(rem/(mon+2000)))/30.5)} mnd raskere.`);}
+else tips.push('Legg inn månedlig sparing for tidsestimat.');
+return tips;
+}
+function goalAssets(type,t){switch(type){case'vacation':return{l:'Relevant: Banksparing',v:t.bnk};case'property':return{l:'Tilgjengelig EK + Bank',v:t.totalAvailable+t.bnk};case'investment':return{l:'Aksjer + Bank',v:t.stk+t.bnk};case'freedom':return{l:'Total netto formue',v:t.nw};case'debt':return{l:'Total gjeld',v:t.td};default:return{l:'Total netto formue',v:t.nw};}}
+
+function renderGoals(){
+const el=document.getElementById('goal-list'),t=tots();
+if(!D.goals.length){el.innerHTML='<div class="empty">Ingen mål ennå</div>';return;}
+const TLBL={property:'🏘️ Ny eiendom',freedom:'🏝️ Finansielt fri',savings:'💰 Sparemål',debt:'💳 Nedbetal gjeld',vacation:'✈️ Ferie',investment:'📈 Investering',custom:'⭐ Eget mål'};
+el.innerHTML=D.goals.map(g=>{
+if(g.type==='freedom')return renderFreedomGoal(g);
+const pct=g.target?Math.min(100,Math.round(g.current/g.target*100)):0;
+const tips=goalAI(g,t),assets=goalAssets(g.type,t);
+const now=new Date(),daysLeft=g.date?Math.round((new Date(g.date+'-01')-now)/(1000*60*60*24)):null;
+return`<div class="goal-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px"><div style="flex:1;min-width:0"><div style="font-size:11px;color:#94a3b8;margin-bottom:3px">${TLBL[g.type]||g.type}</div><div style="font-size:16px;font-weight:800">${esc(g.name)}</div>${g.date?`<div style="font-size:11px;color:${daysLeft&&daysLeft<365?'#dc2626':'#64748b'};margin-top:3px">Frist: ${g.date}${daysLeft?' ('+Math.round(daysLeft/30)+' mnd)':''}</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;margin-left:9px"><div style="font-size:13px;font-weight:900;color:#16a34a;background:#dcfce7;padding:3px 10px;border-radius:20px">${pct}%</div><button class="btn-del" onclick="delGoal(${g.id})" style="color:#ef4444;font-size:12px">× slett</button></div></div><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-bottom:9px"><span>Nå: <strong style="color:#0f172a">kr ${fmtK(g.current)}</strong></span><span>Gjenstår: <strong style="color:#dc2626">kr ${fmtK(Math.max(0,g.target-g.current))}</strong></span><span>Mål: <strong style="color:#0f172a">kr ${fmtK(g.target)}</strong></span></div><div class="prog-bar" style="margin-bottom:13px"><div class="prog-fill" style="width:${pct}%"></div></div><div style="height:150px;margin-bottom:12px"><canvas id="gc-${g.id}"></canvas></div><div style="font-size:11px;background:#f8fafc;border-radius:10px;padding:10px;margin-bottom:10px"><strong>${assets.l}:</strong> kr ${fmtK(Math.round(assets.v))}</div><div class="action info" style="margin-bottom:10px"><div class="action-headline">🤖 AI-plan</div><div class="action-body">${tips.map(tip=>`<div style="margin-top:3px">• ${tip}</div>`).join('')}</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div><label class="fi-label">Nåværende (kr)</label><input class="fi fnum" type="text" inputmode="decimal" value="${fmt(g.current)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updG(${g.id},'current',this.value)" style="margin-bottom:0"/></div><div><label class="fi-label">Mnd. sparing (kr)</label><input class="fi fnum" type="text" inputmode="decimal" value="${fmt(g.monthly||0)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updG(${g.id},'monthly',this.value)" style="margin-bottom:0"/></div></div></div>`;
+}).join('');
+D.goals.forEach(g=>{
+if(g.type==='freedom'){setTimeout(()=>drawFreedomChart(g),200);return;}
+setTimeout(()=>{
+const ctx=document.getElementById('gc-'+g.id);if(!ctx)return;
+const mon=g.monthly||0,maxYr=mon>0?Math.min(15,Math.ceil((g.target-g.current)/(mon*12))+2):10;
+const labels=[],data=[];let cur=g.current;
+for(let y=0;y<=maxYr;y++){labels.push(y===0?'Nå':'År '+y);data.push(Math.round(Math.min(cur,g.target*1.1)));cur+=mon*12;}
+if(C['g'+g.id])C['g'+g.id].destroy();
+C['g'+g.id]=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.1)',fill:true,tension:.4,pointRadius:3,borderWidth:2},{data:Array(labels.length).fill(g.target),borderColor:'#d97706',borderDash:[5,3],borderWidth:2,pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'kr '+fmtK(v)},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
+},150);
+});
+initFmt();
+}
+
+// ── AI CHAT ──
+let chatHistory=[];
+function buildContext(){
+const t=tots();
+return `Du er en personlig norsk formuesrådgiver. Gi konkrete, presise råd på norsk.
+
+NETTO FORMUE: kr ${fmtK(t.nw)}
+REELL CASHFLOW (inkl. skattefradrag): kr ${fmt(Math.round(t.rentalCf))}/mnd
+RENTESKATTEFRADRAG: kr ${fmt(Math.round(t.intTaxRed))}/mnd (22% av totale renter)
+EIENDOM: ${D.properties.length} stk (${t.rentals.length} utleie, ${t.primary.length} primær)
+${t.rentals.map(p=>{const m=propM(p);return`  - ${p.name}: leie kr ${fmt(p.rent)}/mnd, verdi kr ${fmtK(p.value||p.purchase)}, lån kr ${fmtK(p.loan)}, yield ${fmtD(m.grossY)}%, reell CF kr ${fmt(Math.round(m.cfPost))}/mnd, total ROI ${fmtD(m.roi)}%`;}).join('\n')}
+INVESTERINGER: Aksjer kr ${fmtK(t.stk)}, Krypto kr ${fmtK(t.cry)}, Bank kr ${fmtK(t.bnk)}
+GJELD: Boliglån kr ${fmtK(t.pd)}, Personlig gjeld kr ${fmtK(t.pl)}
+INNTEKT: kr ${fmt(t.ti)}/mnd, Sparegrad: ${fmtD(t.sr)}%
+TILGJENGELIG EK: kr ${fmtK(Math.round(t.totalAvailable))}
+MÅL: ${D.goals.map(g=>`${g.name} (kr ${fmtK(g.target)})`).join(', ')||'Ingen'}
+
+VIKTIG: Reell cashflow = (leie - drift - terminbeløp) + rentefradrag (22% av renter). Renter ER fradragsberettiget i norsk utleiebeskatning. ROI inkluderer netto leie etter skatt + avdrag (gjeldsnedbet.) + prisvekst (4%/år). Bankkonto øker KUN med netto cashflow. Formue øker også via avdrag og prisvekst.`;
+}
+async function sendChat(){const input=document.getElementById('chat-input');const msg=input.value.trim();if(!msg)return;input.value='';document.getElementById('chat-sugs').style.display='none';addMsg('user',msg);chatHistory.push({role:'user',content:msg});const loadId=addMsg('ai','Analyserer porteføljen din…',true);try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:buildContext(),messages:chatHistory})});const data=await res.json();const text=data.content?.[0]?.text||'Beklager, klarte ikke svare. Prøv igjen.';chatHistory.push({role:'assistant',content:text});updateMsg(loadId,text);}catch(e){updateMsg(loadId,'Noe gikk galt. Sjekk internettforbindelsen.');}}
+function sendSug(btn){document.getElementById('chat-input').value=btn.textContent;sendChat();}
+function addMsg(role,text,loading=false){const msgs=document.getElementById('chat-msgs');const id='m'+Date.now();const div=document.createElement('div');div.className='msg '+role+(loading?' loading':'');div.id=id;div.textContent=text;msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return id;}
+function updateMsg(id,text){const el=document.getElementById(id);if(el){el.textContent=text;el.classList.remove('loading');}document.getElementById('chat-msgs').scrollTop=99999;}
+
+// ── SAVINGS ──
+function saveSav(){D.savings.push({id:Date.now(),name:document.getElementById('sf-name').value||'Konto',type:document.getElementById('sf-type').value,amount:gv('sf-amt'),return:gv('sf-ret'),color:COLS[D.savings.length%COLS.length]});save();renderSavings();updateAll();toggleForm('sav-form');['sf-name','sf-amt','sf-ret'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});}
+function delSav(id){D.savings=D.savings.filter(s=>s.id!==id);save();renderSavings();updateAll();}
+function updSav(id,v){const s=D.savings.find(s=>s.id===id);if(s){s.amount=parseN(v)||0;save();updateAll();}}
+const SLBL={bank:'🏦 Bank',stocks:'📈 Aksjer/fond',crypto:'₿ Krypto',bonds:'📄 Obligasjoner',other:'💼 Annet'};
+const STAX={bank:0,stocks:TS,crypto:TS,bonds:0.22,other:0};
+function renderSavings(){const el=document.getElementById('sav-list');const total=D.savings.reduce((s,a)=>s+(+a.amount||0),0);if(!D.savings.length){el.innerHTML='<div class="empty">Ingen kontoer ennå</div>';return;}el.innerHTML=`<div style="font-size:12px;color:#64748b;margin-bottom:12px">Total: <span style="color:#2563eb;font-size:15px;font-weight:700">kr ${fmt(total)}</span></div>`+D.savings.map(a=>{const taxRate=STAX[a.type]||0,eg=(a.amount||0)*(a.return||0)/100,et=eg*taxRate;return`<div style="padding:10px 0;border-bottom:1px solid #f1f5f9"><div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0"><div style="width:10px;height:10px;border-radius:50%;background:${a.color};flex-shrink:0"></div><div><div style="font-size:13px;font-weight:600">${esc(a.name)}</div><div style="font-size:11px;color:#94a3b8">${SLBL[a.type]||a.type}${a.return?' — '+a.return+'% avk.':''}${taxRate?' — '+Math.round(taxRate*100)+'% skatt':''}</div></div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:8px"><span style="font-weight:700">kr <input type="text" inputmode="decimal" class="fi-inline fnum" value="${fmt(a.amount)}" onfocus="this.value=parseN(this.value)||''" onblur="this.value=fmt(parseN(this.value));updSav(${a.id},this.value)" style="width:90px;text-align:right;font-weight:700"/></span><button class="btn-del" onclick="delSav(${a.id})" style="color:#ef4444">×</button></div></div>${eg>0?`<div style="font-size:11px;color:#64748b;margin-top:3px;margin-left:20px">Forv. gevinst/år: kr ${fmt(Math.round(eg))} | Skatt: kr ${fmt(Math.round(et))}</div>`:''}</div>`;}).join('');}
+
+// ── LOANS ──
+function saveLoan(){D.loans.push({id:Date.now(),name:document.getElementById('lf-name').value||'Lån',amount:gv('lf-amt'),rate:gv('lf-rate'),years:gv('lf-yrs'),type:document.getElementById('lf-type').value});save();renderLoans();updateAll();toggleForm('loan-form');['lf-name','lf-amt','lf-rate','lf-yrs'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});}
+function delLoan(id){D.loans=D.loans.filter(l=>l.id!==id);save();renderLoans();updateAll();}
+function renderLoans(){const el=document.getElementById('loan-list');if(!D.loans.length){el.innerHTML='<div class="empty">Ingen personlige lån</div>';return;}el.innerHTML=D.loans.map(l=>{const loan=calcLoan(l.amount,l.rate,l.years,l.type);return`<div class="loan-card"><div class="loan-hdr"><div><div style="font-weight:700;font-size:15px">${esc(l.name)}</div><div style="font-size:11px;color:#dc2626">${l.type==='serial'?'Serielån':l.type==='credit'?'Kredittkort':'Annuitetslån'}</div></div><div style="text-align:right"><div style="font-size:17px;font-weight:900;color:#dc2626">kr ${fmtK(l.amount)}</div><div style="font-size:11px;color:#64748b">${fmtD(l.rate)}% — ${l.years} år</div></div></div><div style="padding:12px 15px"><div class="metrics"><div class="metric"><div class="metric-lbl">Snitt/mnd</div><div class="metric-val neutral">kr ${fmt(Math.round(loan.avg))}</div></div><div class="metric"><div class="metric-lbl">Totale renter</div><div class="metric-val bad">kr ${fmtK(Math.round(loan.totalInt))}</div></div></div><button onclick="delLoan(${l.id})" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:12px;margin-top:8px;font-family:inherit">× Slett</button></div></div>`;}).join('');}
+
+// ── LINKS ──
+const TCOL={property:'#16a34a',contact:'#2563eb',deal:'#d97706',other:'#9333ea'};
+const TLBL2={property:'Bolig',contact:'Kontakt',deal:'Deal',other:'Annet'};
+let activeF='all';
+function saveLink(){const t=document.getElementById('lnk-title').value.trim(),u=document.getElementById('lnk-url').value.trim(),tg=document.getElementById('lnk-tag').value;if(!t||!u)return;D.links.push({id:Date.now(),title:t,url:u,tag:tg});document.getElementById('lnk-title').value='';document.getElementById('lnk-url').value='';toggleForm('link-form');save();renderLinks(activeF);}
+function delLink(id){D.links=D.links.filter(l=>l.id!==id);save();renderLinks(activeF);}
+function fltr(tag,btn){activeF=tag;document.querySelectorAll('.tag-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderLinks(tag);}
+function renderLinks(f){const el=document.getElementById('link-list'),em=document.getElementById('link-empty'),list=f==='all'?D.links:D.links.filter(l=>l.tag===f);if(!list.length){el.innerHTML='';em.style.display='block';return;}em.style.display='none';el.innerHTML=list.map(l=>`<div class="link-item" onclick="openLink(event,${l.id},'${esc(l.url)}')"><div class="link-dot" style="background:${TCOL[l.tag]||'#888'}"></div><div class="link-content"><div class="link-title">${esc(l.title)}</div><div class="link-url">${esc(l.url)}</div></div><span class="badge bdg-gray" style="font-size:10px">${TLBL2[l.tag]}</span><button class="btn-del" onclick="event.stopPropagation();delLink(${l.id})" style="color:#ef4444">×</button></div>`).join('');}
+function openLink(e,id,url){if(e.target.tagName==='BUTTON')return;window.open(url,'_blank');}
+
+// ── NAV ──
+function navTo(name){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));document.getElementById('pg-'+name).classList.add('active');document.getElementById('nav-'+name).classList.add('on');window.scrollTo(0,0);}
+function showTab(id,btn){['t-buy','t-sim','t-sc','t-mc','t-mkt'].forEach(t=>{const el=document.getElementById(t);if(el)el.style.display=t===id?'block':'none';});document.querySelectorAll('.inner-tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+function toggleForm(id){document.getElementById(id).classList.toggle('open');}
+
+// ── LOGIN / PROFILE (visual only) ──
+function toggleSignup(){const l=document.getElementById('login-form-area'),s=document.getElementById('signup-form-area');if(l.style.display==='none'){l.style.display='block';s.style.display='none';}else{l.style.display='none';s.style.display='block';}}
+function doLogin(){
+const email=document.getElementById('login-email').value.trim();
+const pass=document.getElementById('login-pass').value;
+if(!email||!pass){alert('Fyll inn e-post og passord.');return;}
+// Visual only — store locally
+const profile={name:email.split('@')[0],email,loggedIn:true,since:new Date().toLocaleDateString('nb-NO',{month:'short',year:'numeric'})};
+localStorage.setItem('wOS_profile',JSON.stringify(profile));
+showProfile(profile);
+}
+function doSignup(){
+const name=document.getElementById('signup-name').value.trim();
+const email=document.getElementById('signup-email').value.trim();
+const pass=document.getElementById('signup-pass').value;
+const pass2=document.getElementById('signup-pass2').value;
+if(!name||!email||!pass){alert('Fyll inn alle felt.');return;}
+if(pass!==pass2){alert('Passordene stemmer ikke overens.');return;}
+const profile={name,email,loggedIn:true,since:new Date().toLocaleDateString('nb-NO',{month:'short',year:'numeric'})};
+localStorage.setItem('wOS_profile',JSON.stringify(profile));
+showProfile(profile);
+}
+function doLogout(){
+localStorage.removeItem('wOS_profile');
+document.getElementById('login-form-area').style.display='block';
+document.getElementById('signup-form-area').style.display='none';
+document.getElementById('profile-area').style.display='none';
+document.getElementById('profile-name-display').textContent='Ikke logget inn';
+document.getElementById('profile-email-display').textContent='Logg inn for å synkronisere';
+document.getElementById('login-email').value='';
+document.getElementById('login-pass').value='';
+}
+function showProfile(p){
+document.getElementById('login-form-area').style.display='none';
+document.getElementById('signup-form-area').style.display='none';
+document.getElementById('profile-area').style.display='block';
+document.getElementById('profile-name-display').textContent=p.name;
+document.getElementById('profile-email-display').textContent=p.email;
+document.getElementById('profile-since').textContent=p.since||'—';
+document.getElementById('profile-lastsave').textContent=new Date().toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})+' i dag';
+}
+function loadProfile(){try{const p=JSON.parse(localStorage.getItem('wOS_profile'));if(p&&p.loggedIn)showProfile(p);}catch(e){}}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded',()=>{
+load();
+document.getElementById('dateEl').textContent=new Date().toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});
+document.getElementById('notes-ta').value=D.notes;
+document.getElementById('notes-ta').addEventListener('input',e=>{D.notes=e.target.value;save();});
+document.getElementById('chart-growth').addEventListener('input',()=>refreshCharts());
+initCharts();initFmt();loadProfile();
+renderProps();renderLoans();renderGoals();renderSavings();renderLinks('all');renderMkt();renderBudget();
+updateAll();
+});
+</script>
+</body>
+</html>
